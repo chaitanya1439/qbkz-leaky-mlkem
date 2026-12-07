@@ -25,6 +25,8 @@ att = leaky_mlkem.run_noisy_hint_attack(corrupt_rate=0.15, seed=42)
 assert att["naive_accuracy"] < 0.25 and att["ransac_exact_recovered"] is True, att
 dud = leaky_mlkem.run_dudect(samples_per_class=1000000)
 assert dud["leaky_ntt_leak_detected"] and dud["ct_ntt_leak_free"], dud
+with open("results/part3_leaky_mlkem_report.json", "w") as f:
+    json.dump({"toy_mlkem": ml, "noisy_hint_attack": att, "dudect_1m": dud}, f, indent=2)
 print("Part 3 PASS:", {"toy_mlkem": ml["all_ok"], "naive_acc": att["naive_accuracy"], "ransac_acc": att["ransac_accuracy"], "leaky_t": round(dud["leaky_ntt_t_stat"], 2), "ct_t": round(dud["ct_ntt_t_stat"], 2)})
 
 qpu = json.load(open("results/part2_ibm_qpu_svp.json"))
@@ -35,5 +37,8 @@ assert qpu["hybrid_rust_bkz_qpu_beta6"]["accepted_updates"] == 1
 assert qpu["hybrid_rust_bkz_qpu_beta6"]["final_b0_norm"] < qpu["hybrid_rust_bkz_qpu_beta6"]["initial_b0_norm"]
 print("Live QPU Integrity PASS:", qpu["job_id"], "beta4", qpu["hybrid_rust_bkz_qpu_beta4"]["initial_b0_norm"], "->", qpu["hybrid_rust_bkz_qpu_beta4"]["final_b0_norm"], "| beta6", qpu["hybrid_rust_bkz_qpu_beta6"]["initial_b0_norm"], "->", qpu["hybrid_rust_bkz_qpu_beta6"]["final_b0_norm"])
 PY
+
+echo "=== [6/6] Regenerate Publication Figures in assets/ ==="
+.venv/bin/python python/generate_figures.py
 echo "ALL PQC LATTICE SUITE CHECKS PASSED."
 

@@ -15,15 +15,15 @@
     "ransac_accuracy": 1.0,
     "ransac_exact_recovered": true,
     "mean_consensus_rate": 0.810546875,
-    "elapsed_sec": 74.866065024
+    "elapsed_sec": 79.277463822
   },
   "dudect_1m": {
     "samples_per_class": 1000000,
     "effective_cropped_total_leaky": 1600000,
     "effective_cropped_total_ct": 1600000,
-    "leaky_ntt_t_stat": 3481.7855361549796,
+    "leaky_ntt_t_stat": 2127.292282353855,
     "leaky_ntt_leak_detected": true,
-    "ct_ntt_t_stat": 1.6044760231169644,
+    "ct_ntt_t_stat": 0.9205522206913025,
     "ct_ntt_leak_free": true
   }
 }

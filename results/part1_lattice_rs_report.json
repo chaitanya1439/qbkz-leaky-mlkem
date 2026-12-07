@@ -6,13 +6,13 @@
       "beta": 14,
       "gaussian_heuristic": 3.2344,
       "rust_lll_norm": 3.6056,
-      "rust_lll_sec": 0.0256,
+      "rust_lll_sec": 0.0234,
       "fpylll_lll_norm": 3.6056,
       "rust_bkz_norm": 3.6056,
-      "rust_bkz_sec": 0.1993,
+      "rust_bkz_sec": 0.1893,
       "fpylll_bkz_norm": 3.7417,
       "rust_rayon_sieve_norm": 3.6056,
-      "rust_rayon_sieve_sec": 0.0186,
+      "rust_rayon_sieve_sec": 0.0171,
       "rust_hermite_factor_bkz": 1.01344
     },
     {
@@ -21,13 +21,13 @@
       "beta": 14,
       "gaussian_heuristic": 3.3226,
       "rust_lll_norm": 4.0,
-      "rust_lll_sec": 0.0263,
+      "rust_lll_sec": 0.0249,
       "fpylll_lll_norm": 4.2426,
       "rust_bkz_norm": 3.6056,
-      "rust_bkz_sec": 0.2911,
+      "rust_bkz_sec": 0.2495,
       "fpylll_bkz_norm": 3.873,
       "rust_rayon_sieve_norm": 3.6056,
-      "rust_rayon_sieve_sec": 0.0191,
+      "rust_rayon_sieve_sec": 0.0188,
       "rust_hermite_factor_bkz": 1.01266
     },
     {
@@ -36,13 +36,13 @@
       "beta": 16,
       "gaussian_heuristic": 3.4139,
       "rust_lll_norm": 4.2426,
-      "rust_lll_sec": 0.0265,
+      "rust_lll_sec": 0.0236,
       "fpylll_lll_norm": 4.2426,
       "rust_bkz_norm": 3.7417,
-      "rust_bkz_sec": 0.3887,
+      "rust_bkz_sec": 0.3157,
       "fpylll_bkz_norm": 3.873,
       "rust_rayon_sieve_norm": 3.7417,
-      "rust_rayon_sieve_sec": 0.0232,
+      "rust_rayon_sieve_sec": 0.0198,
       "rust_hermite_factor_bkz": 1.01265
     },
     {
@@ -51,13 +51,13 @@
       "beta": 16,
       "gaussian_heuristic": 3.3626,
       "rust_lll_norm": 4.1231,
-      "rust_lll_sec": 0.0272,
+      "rust_lll_sec": 0.0291,
       "fpylll_lll_norm": 4.1231,
       "rust_bkz_norm": 3.7417,
-      "rust_bkz_sec": 0.5188,
+      "rust_bkz_sec": 0.5147,
       "fpylll_bkz_norm": 3.6056,
       "rust_rayon_sieve_norm": 3.7417,
-      "rust_rayon_sieve_sec": 0.0244,
+      "rust_rayon_sieve_sec": 0.0266,
       "rust_hermite_factor_bkz": 1.01265
     }
   ],
@@ -67,6 +67,6 @@
     "m": 26,
     "q": 251,
     "recovered_exact_s": true,
-    "solve_sec": 0.4594
+    "solve_sec": 0.4913
   }
 }
