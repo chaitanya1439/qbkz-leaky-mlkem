@@ -1,0 +1,29 @@
+{
+  "toy_mlkem": {
+    "ntt_intt_cancel": true,
+    "leaky_matches_ct_algebraically": true,
+    "ntt_mul_vs_schoolbook": true,
+    "kem_roundtrip": true,
+    "all_ok": true
+  },
+  "noisy_hint_attack": {
+    "dim": 128,
+    "block_size": 16,
+    "total_hints": 512,
+    "corrupted_outliers": 97,
+    "naive_accuracy": 0.0,
+    "ransac_accuracy": 1.0,
+    "ransac_exact_recovered": true,
+    "mean_consensus_rate": 0.810546875,
+    "elapsed_sec": 74.866065024
+  },
+  "dudect_1m": {
+    "samples_per_class": 1000000,
+    "effective_cropped_total_leaky": 1600000,
+    "effective_cropped_total_ct": 1600000,
+    "leaky_ntt_t_stat": 3481.7855361549796,
+    "leaky_ntt_leak_detected": true,
+    "ct_ntt_t_stat": 1.6044760231169644,
+    "ct_ntt_leak_free": true
+  }
+}

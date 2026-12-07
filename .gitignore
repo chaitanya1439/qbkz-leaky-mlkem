@@ -1,0 +1,33 @@
+# Rust
+/target/
+Cargo.lock
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Build artifacts
+*.so
+*.dylib
+*.dll
+
+# Maturin
+**/maturin-stamp.txt
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Secrets & Env
+.env
+*.env
+*.pem
+*.key
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

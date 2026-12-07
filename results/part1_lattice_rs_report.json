@@ -1,0 +1,72 @@
+{
+  "svp_benchmarks": [
+    {
+      "dim": 40,
+      "q": 10000000000039,
+      "beta": 14,
+      "gaussian_heuristic": 3.2344,
+      "rust_lll_norm": 3.6056,
+      "rust_lll_sec": 0.0256,
+      "fpylll_lll_norm": 3.6056,
+      "rust_bkz_norm": 3.6056,
+      "rust_bkz_sec": 0.1993,
+      "fpylll_bkz_norm": 3.7417,
+      "rust_rayon_sieve_norm": 3.6056,
+      "rust_rayon_sieve_sec": 0.0186,
+      "rust_hermite_factor_bkz": 1.01344
+    },
+    {
+      "dim": 45,
+      "q": 100000000000031,
+      "beta": 14,
+      "gaussian_heuristic": 3.3226,
+      "rust_lll_norm": 4.0,
+      "rust_lll_sec": 0.0263,
+      "fpylll_lll_norm": 4.2426,
+      "rust_bkz_norm": 3.6056,
+      "rust_bkz_sec": 0.2911,
+      "fpylll_bkz_norm": 3.873,
+      "rust_rayon_sieve_norm": 3.6056,
+      "rust_rayon_sieve_sec": 0.0191,
+      "rust_hermite_factor_bkz": 1.01266
+    },
+    {
+      "dim": 50,
+      "q": 1000000000000037,
+      "beta": 16,
+      "gaussian_heuristic": 3.4139,
+      "rust_lll_norm": 4.2426,
+      "rust_lll_sec": 0.0265,
+      "fpylll_lll_norm": 4.2426,
+      "rust_bkz_norm": 3.7417,
+      "rust_bkz_sec": 0.3887,
+      "fpylll_bkz_norm": 3.873,
+      "rust_rayon_sieve_norm": 3.7417,
+      "rust_rayon_sieve_sec": 0.0232,
+      "rust_hermite_factor_bkz": 1.01265
+    },
+    {
+      "dim": 55,
+      "q": 1000000000000091,
+      "beta": 16,
+      "gaussian_heuristic": 3.3626,
+      "rust_lll_norm": 4.1231,
+      "rust_lll_sec": 0.0272,
+      "fpylll_lll_norm": 4.1231,
+      "rust_bkz_norm": 3.7417,
+      "rust_bkz_sec": 0.5188,
+      "fpylll_bkz_norm": 3.6056,
+      "rust_rayon_sieve_norm": 3.7417,
+      "rust_rayon_sieve_sec": 0.0244,
+      "rust_hermite_factor_bkz": 1.01265
+    }
+  ],
+  "toy_lwe_kannan": {
+    "dim": 45,
+    "n": 18,
+    "m": 26,
+    "q": 251,
+    "recovered_exact_s": true,
+    "solve_sec": 0.4594
+  }
+}

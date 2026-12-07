@@ -1,0 +1,308 @@
+{
+  "ML-KEM-512": {
+    "params": {
+      "n": 256,
+      "k": 2,
+      "eta1": 3,
+      "eta2": 2,
+      "q": 3329,
+      "nist_cat": 1,
+      "fips203_beta": 406
+    },
+    "first_principles_primal_usvp": {
+      "computed_primal_beta": 406,
+      "optimal_m_samples": 496,
+      "optimal_lattice_dim": 1009,
+      "delta_0": 1.003941
+    },
+    "core_svp_beta": 406,
+    "classical_bdgl_log2_gates": 118.55,
+    "classical_list_ram_log2": 84.24,
+    "naive_free_qram_laarhoven_log2": 107.59,
+    "naive_free_qram_chailloux_loyer_log2": 104.34,
+    "ftqc_by_maxdepth": {
+      "2^40": {
+        "maxdepth_log2": 40,
+        "circuit_qrom_unbatched": {
+          "log2_T_gates": 195.83
+        },
+        "circuit_qrom_batched": {
+          "log2_T_count_serial": 130.37,
+          "log2_T_depth_serial": 108.55,
+          "depth_penalty_log2": 68.55,
+          "log2_T_count_effective": 198.91,
+          "surface_code_distance": 125,
+          "log2_logical_qubits": 49.94,
+          "log2_physical_qubits": 64.87,
+          "effective_security_bits": 198.91
+        },
+        "tree_qram": {
+          "log2_T_count_serial": 115.99,
+          "log2_T_depth_serial": 113.99,
+          "depth_penalty_log2": 73.99,
+          "log2_T_count_effective": 189.97,
+          "surface_code_distance": 119,
+          "log2_logical_qubits": 91.24,
+          "log2_physical_qubits": 106.03,
+          "effective_security_bits": 189.97
+        }
+      },
+      "2^64": {
+        "maxdepth_log2": 64,
+        "circuit_qrom_unbatched": {
+          "log2_T_gates": 195.83
+        },
+        "circuit_qrom_batched": {
+          "log2_T_count_serial": 130.37,
+          "log2_T_depth_serial": 108.55,
+          "depth_penalty_log2": 44.55,
+          "log2_T_count_effective": 174.91,
+          "surface_code_distance": 111,
+          "log2_logical_qubits": 37.94,
+          "log2_physical_qubits": 52.53,
+          "effective_security_bits": 174.91
+        },
+        "tree_qram": {
+          "log2_T_count_serial": 115.99,
+          "log2_T_depth_serial": 113.99,
+          "depth_penalty_log2": 49.99,
+          "log2_T_count_effective": 165.97,
+          "surface_code_distance": 105,
+          "log2_logical_qubits": 91.24,
+          "log2_physical_qubits": 105.67,
+          "effective_security_bits": 165.97
+        }
+      },
+      "2^96": {
+        "maxdepth_log2": 96,
+        "circuit_qrom_unbatched": {
+          "log2_T_gates": 195.83
+        },
+        "circuit_qrom_batched": {
+          "log2_T_count_serial": 130.37,
+          "log2_T_depth_serial": 108.55,
+          "depth_penalty_log2": 12.55,
+          "log2_T_count_effective": 142.91,
+          "surface_code_distance": 91,
+          "log2_logical_qubits": 21.94,
+          "log2_physical_qubits": 35.95,
+          "effective_security_bits": 142.91
+        },
+        "tree_qram": {
+          "log2_T_count_serial": 115.99,
+          "log2_T_depth_serial": 113.99,
+          "depth_penalty_log2": 17.99,
+          "log2_T_count_effective": 133.97,
+          "surface_code_distance": 85,
+          "log2_logical_qubits": 91.24,
+          "log2_physical_qubits": 105.06,
+          "effective_security_bits": 133.97
+        }
+      }
+    }
+  },
+  "ML-KEM-768": {
+    "params": {
+      "n": 256,
+      "k": 3,
+      "eta1": 2,
+      "eta2": 2,
+      "q": 3329,
+      "nist_cat": 3,
+      "fips203_beta": 626
+    },
+    "first_principles_primal_usvp": {
+      "computed_primal_beta": 624,
+      "optimal_m_samples": 672,
+      "optimal_lattice_dim": 1441,
+      "delta_0": 1.002902
+    },
+    "core_svp_beta": 626,
+    "classical_bdgl_log2_gates": 182.79,
+    "classical_list_ram_log2": 129.89,
+    "naive_free_qram_laarhoven_log2": 165.89,
+    "naive_free_qram_chailloux_loyer_log2": 160.88,
+    "ftqc_by_maxdepth": {
+      "2^40": {
+        "maxdepth_log2": 40,
+        "circuit_qrom_unbatched": {
+          "log2_T_gates": 299.78
+        },
+        "circuit_qrom_batched": {
+          "log2_T_count_serial": 198.84,
+          "log2_T_depth_serial": 165.19,
+          "depth_penalty_log2": 125.19,
+          "log2_T_count_effective": 324.04,
+          "surface_code_distance": 201,
+          "log2_logical_qubits": 78.89,
+          "log2_physical_qubits": 95.19,
+          "effective_security_bits": 324.04
+        },
+        "tree_qram": {
+          "log2_T_count_serial": 174.91,
+          "log2_T_depth_serial": 172.91,
+          "depth_penalty_log2": 132.91,
+          "log2_T_count_effective": 307.82,
+          "surface_code_distance": 191,
+          "log2_logical_qubits": 136.89,
+          "log2_physical_qubits": 153.05,
+          "effective_security_bits": 307.82
+        }
+      },
+      "2^64": {
+        "maxdepth_log2": 64,
+        "circuit_qrom_unbatched": {
+          "log2_T_gates": 299.78
+        },
+        "circuit_qrom_batched": {
+          "log2_T_count_serial": 198.84,
+          "log2_T_depth_serial": 165.19,
+          "depth_penalty_log2": 101.19,
+          "log2_T_count_effective": 300.04,
+          "surface_code_distance": 185,
+          "log2_logical_qubits": 66.89,
+          "log2_physical_qubits": 82.95,
+          "effective_security_bits": 300.04
+        },
+        "tree_qram": {
+          "log2_T_count_serial": 174.91,
+          "log2_T_depth_serial": 172.91,
+          "depth_penalty_log2": 108.91,
+          "log2_T_count_effective": 283.82,
+          "surface_code_distance": 175,
+          "log2_logical_qubits": 136.89,
+          "log2_physical_qubits": 152.8,
+          "effective_security_bits": 283.82
+        }
+      },
+      "2^96": {
+        "maxdepth_log2": 96,
+        "circuit_qrom_unbatched": {
+          "log2_T_gates": 299.78
+        },
+        "circuit_qrom_batched": {
+          "log2_T_count_serial": 198.84,
+          "log2_T_depth_serial": 165.19,
+          "depth_penalty_log2": 69.19,
+          "log2_T_count_effective": 268.04,
+          "surface_code_distance": 167,
+          "log2_logical_qubits": 50.89,
+          "log2_physical_qubits": 66.65,
+          "effective_security_bits": 268.04
+        },
+        "tree_qram": {
+          "log2_T_count_serial": 174.91,
+          "log2_T_depth_serial": 172.91,
+          "depth_penalty_log2": 76.91,
+          "log2_T_count_effective": 251.82,
+          "surface_code_distance": 157,
+          "log2_logical_qubits": 136.89,
+          "log2_physical_qubits": 152.48,
+          "effective_security_bits": 251.82
+        }
+      }
+    }
+  },
+  "ML-KEM-1024": {
+    "params": {
+      "n": 256,
+      "k": 4,
+      "eta1": 2,
+      "eta2": 2,
+      "q": 3329,
+      "nist_cat": 5,
+      "fips203_beta": 877
+    },
+    "first_principles_primal_usvp": {
+      "computed_primal_beta": 874,
+      "optimal_m_samples": 848,
+      "optimal_lattice_dim": 1873,
+      "delta_0": 1.002262
+    },
+    "core_svp_beta": 877,
+    "classical_bdgl_log2_gates": 256.08,
+    "classical_list_ram_log2": 181.98,
+    "naive_free_qram_laarhoven_log2": 232.41,
+    "naive_free_qram_chailloux_loyer_log2": 225.39,
+    "ftqc_by_maxdepth": {
+      "2^40": {
+        "maxdepth_log2": 40,
+        "circuit_qrom_unbatched": {
+          "log2_T_gates": 418.38
+        },
+        "circuit_qrom_batched": {
+          "log2_T_count_serial": 276.97,
+          "log2_T_depth_serial": 229.83,
+          "depth_penalty_log2": 189.83,
+          "log2_T_count_effective": 466.79,
+          "surface_code_distance": 287,
+          "log2_logical_qubits": 111.69,
+          "log2_physical_qubits": 129.02,
+          "effective_security_bits": 466.79
+        },
+        "tree_qram": {
+          "log2_T_count_serial": 241.91,
+          "log2_T_depth_serial": 239.91,
+          "depth_penalty_log2": 199.91,
+          "log2_T_count_effective": 441.83,
+          "surface_code_distance": 271,
+          "log2_logical_qubits": 188.98,
+          "log2_physical_qubits": 206.14,
+          "effective_security_bits": 441.83
+        }
+      },
+      "2^64": {
+        "maxdepth_log2": 64,
+        "circuit_qrom_unbatched": {
+          "log2_T_gates": 418.38
+        },
+        "circuit_qrom_batched": {
+          "log2_T_count_serial": 276.97,
+          "log2_T_depth_serial": 229.83,
+          "depth_penalty_log2": 165.83,
+          "log2_T_count_effective": 442.79,
+          "surface_code_distance": 271,
+          "log2_logical_qubits": 99.69,
+          "log2_physical_qubits": 116.85,
+          "effective_security_bits": 442.79
+        },
+        "tree_qram": {
+          "log2_T_count_serial": 241.91,
+          "log2_T_depth_serial": 239.91,
+          "depth_penalty_log2": 175.91,
+          "log2_T_count_effective": 417.83,
+          "surface_code_distance": 257,
+          "log2_logical_qubits": 188.98,
+          "log2_physical_qubits": 205.99,
+          "effective_security_bits": 417.83
+        }
+      },
+      "2^96": {
+        "maxdepth_log2": 96,
+        "circuit_qrom_unbatched": {
+          "log2_T_gates": 418.38
+        },
+        "circuit_qrom_batched": {
+          "log2_T_count_serial": 276.97,
+          "log2_T_depth_serial": 229.83,
+          "depth_penalty_log2": 133.83,
+          "log2_T_count_effective": 410.79,
+          "surface_code_distance": 253,
+          "log2_logical_qubits": 83.69,
+          "log2_physical_qubits": 100.66,
+          "effective_security_bits": 410.79
+        },
+        "tree_qram": {
+          "log2_T_count_serial": 241.91,
+          "log2_T_depth_serial": 239.91,
+          "depth_penalty_log2": 143.91,
+          "log2_T_count_effective": 385.83,
+          "surface_code_distance": 237,
+          "log2_logical_qubits": 188.98,
+          "log2_physical_qubits": 205.75,
+          "effective_security_bits": 385.83
+        }
+      }
+    }
+  }
+}

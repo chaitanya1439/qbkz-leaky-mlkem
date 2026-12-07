@@ -1,0 +1,91 @@
+{
+  "beta4_sim": {
+    "best_x": [
+      0,
+      1,
+      1,
+      0
+    ],
+    "best_norm_sq": 21.0,
+    "nonzero_rate": 0.8516,
+    "exact_x": [
+      0,
+      -1,
+      -1,
+      0
+    ],
+    "exact_norm_sq": 21.0
+  },
+  "beta6_sim": {
+    "best_x": [
+      0,
+      0,
+      0,
+      -1,
+      1,
+      0
+    ],
+    "best_norm_sq": 31.000000000000007,
+    "nonzero_rate": 0.9297,
+    "exact_x": [
+      0,
+      0,
+      0,
+      -1,
+      1,
+      0
+    ],
+    "exact_norm_sq": 31.000000000000007
+  },
+  "hybrid_rust_bkz_sim": {
+    "windows_run": 1,
+    "accepted_updates": 1,
+    "initial_b0_norm": 4.795831523312719,
+    "final_b0_norm": 4.58257569495584
+  },
+  "coupler_audit": {
+    "K=1 (2 bits/coord)": {
+      "K": 1,
+      "bits_per_coord": 2,
+      "total_qubits": 12,
+      "J_max": 30.0,
+      "J_min": 0.25,
+      "dynamic_range": 120.0,
+      "required_dac_bits": 6.91
+    },
+    "K=3 (3 bits/coord)": {
+      "K": 3,
+      "bits_per_coord": 3,
+      "total_qubits": 18,
+      "J_max": 120.0,
+      "J_min": 0.25,
+      "dynamic_range": 480.0,
+      "required_dac_bits": 8.91
+    },
+    "K=7 (4 bits/coord)": {
+      "K": 7,
+      "bits_per_coord": 4,
+      "total_qubits": 24,
+      "J_max": 480.0,
+      "J_min": 0.25,
+      "dynamic_range": 1920.0,
+      "required_dac_bits": 10.91
+    }
+  },
+  "grover_baseline": {
+    "beta": 3,
+    "qubits": 6,
+    "threshold": 22.05,
+    "marked_states_M": 12,
+    "grover_iters": 1,
+    "init_success_prob": 0.1875,
+    "amplified_success_prob": 0.9492,
+    "top_x": [
+      0,
+      0,
+      1
+    ],
+    "top_norm_sq": 22.0,
+    "optimal_norm_sq": 21.0
+  }
+}

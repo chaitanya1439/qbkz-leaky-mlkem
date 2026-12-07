@@ -1,0 +1,113 @@
+{
+  "backend": "ibm_marrakesh",
+  "job_id": "dcb6fjq47qes73bm7qpg",
+  "shots": 1024,
+  "wall_sec": 9.31,
+  "usage": {
+    "qpu_charge_time_seconds": 3,
+    "value": 0.038077,
+    "unit": "resource_units",
+    "status": "complete",
+    "details": [
+      {
+        "value": 0.038077,
+        "unit": "resource_units",
+        "metric": {
+          "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+          "value": 3
+        }
+      }
+    ]
+  },
+  "isa_metrics": {
+    "backend": "ibm_marrakesh",
+    "beta4": {
+      "qubits": 8,
+      "depth": 354,
+      "cz": 197
+    },
+    "beta6": {
+      "qubits": 12,
+      "depth": 575,
+      "cz": 504
+    }
+  },
+  "beta4_qpu": {
+    "best_x": [
+      0,
+      -1,
+      -1,
+      0
+    ],
+    "best_norm_sq": 21.0,
+    "nonzero_rate": 0.9014,
+    "top5_counts": [
+      [
+        "00000011",
+        17
+      ],
+      [
+        "00000001",
+        16
+      ],
+      [
+        "10000000",
+        13
+      ],
+      [
+        "00000000",
+        13
+      ],
+      [
+        "01000001",
+        13
+      ]
+    ]
+  },
+  "beta6_qpu": {
+    "best_x": [
+      0,
+      0,
+      0,
+      -1,
+      1,
+      0
+    ],
+    "best_norm_sq": 31.000000000000007,
+    "nonzero_rate": 0.9775,
+    "top5_counts": [
+      [
+        "010000101100",
+        4
+      ],
+      [
+        "000000100000",
+        4
+      ],
+      [
+        "110001110001",
+        3
+      ],
+      [
+        "111100000010",
+        3
+      ],
+      [
+        "001000000001",
+        3
+      ]
+    ]
+  },
+  "hybrid_rust_bkz_qpu_beta4": {
+    "windows_run": 1,
+    "accepted_updates": 1,
+    "initial_b0_norm": 4.795831523312719,
+    "final_b0_norm": 4.58257569495584
+  },
+  "hybrid_rust_bkz_qpu_beta6": {
+    "windows_run": 1,
+    "accepted_updates": 1,
+    "initial_b0_norm": 6.0,
+    "final_b0_norm": 5.5677643628300215
+  }
+}

@@ -1,0 +1,13 @@
+[package]
+name = "lattice-rs"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "lattice_rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "=0.22.6", features = ["extension-module"] }
+rand = "=0.8.8"
+rayon = "=1.10.0"
