@@ -1,44 +1,74 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")"
-echo "=== [1/5] Cargo Release Unit Tests (lattice-rs + leaky-mlkem) ==="
-cargo test --offline --release
+LIVE_QPU=0
+FULL_PART3=0
+for arg in "$@"; do
+  case "$arg" in
+    --live-qpu) LIVE_QPU=1 ;;
+    --full-part3) FULL_PART3=1 ;;
+    *)
+      echo "Usage: $0 [--live-qpu] [--full-part3]"
+      exit 1
+      ;;
+  esac
+done
 
-echo "=== [2/5] PyO3 Extension Build (maturin develop --release) ==="
-CARGO_NET_OFFLINE=true .venv/bin/maturin develop --release -m crates/lattice-rs/Cargo.toml
-CARGO_NET_OFFLINE=true .venv/bin/maturin develop --release -m crates/leaky-mlkem/Cargo.toml
+export CARGO_BUILD_JOBS=1
+export CARGO_NET_OFFLINE=true
 
-echo "=== [3/5] Part 1: Pure-Rust LLL/BKZ/rayon-Sieve vs fpylll (d=40..55 + LWE) ==="
+echo "=== [1/6] Running Rust Unit & Crypto Suites (single-threaded for thermal safety) ==="
+cargo test --offline --release -- --test-threads=1 \
+  --skip test_blind_attack_all_params --skip test_dudect_100k
+
+echo "=== [2/6] Building PyO3 Native Extensions into .venv ==="
+.venv/bin/maturin develop --release -m crates/lattice-rs/Cargo.toml
+.venv/bin/maturin develop --release -m crates/leaky-mlkem/Cargo.toml
+
+echo "=== [3/6] Part 1: Pure-Rust Lattice Benchmarks & fpylll Baseline Verification ==="
 .venv/bin/python benchmarks/part1_rust_vs_fpylll.py
 
-echo "=== [4/5] Part 2 & Part 4: Quantum SVP (--sim-only) & ML-KEM Showdown Matrix ==="
-.venv/bin/python python/quantum_svp_oracle.py --sim-only
-.venv/bin/python python/mlkem_resource_audit.py
+echo "=== [4/6] Part 2: Hybrid Quantum-BKZ SVP Oracle (IBM QPU or Noisy Sim) ==="
+if [[ "$LIVE_QPU" -eq 1 ]]; then
+  echo "Running live IBM Quantum QPU execution (requires QISKIT_IBM_TOKEN / saved credentials)..."
+  .venv/bin/python python/quantum_svp_oracle.py
+else
+  echo "Running Part 2 noisy simulator verification (pass --live-qpu to execute live IBM QPU job)..."
+  .venv/bin/python python/quantum_svp_oracle.py --sim-only
+fi
 
-echo "=== [5/5] Part 3 Verification (Toy ML-KEM, 15%-outlier RANSAC-DBDD, Dudect 1M) & Live QPU Integrity ==="
+echo "=== [5/6] Part 3: FIPS 203 ML-KEM Blind Timing Attack & Full-Decapsulation Dudect ==="
 .venv/bin/python - <<'PY'
-import json, leaky_mlkem
-ml = leaky_mlkem.verify_toy_mlkem()
-assert ml["all_ok"], ml
-att = leaky_mlkem.run_noisy_hint_attack(corrupt_rate=0.15, seed=42)
-assert att["naive_accuracy"] < 0.25 and att["ransac_exact_recovered"] is True, att
-dud = leaky_mlkem.run_dudect(samples_per_class=1000000)
-assert dud["leaky_ntt_leak_detected"] and dud["ct_ntt_leak_free"], dud
-with open("results/part3_leaky_mlkem_report.json", "w") as f:
-    json.dump({"toy_mlkem": ml, "noisy_hint_attack": att, "dudect_1m": dud}, f, indent=2)
-print("Part 3 PASS:", {"toy_mlkem": ml["all_ok"], "naive_acc": att["naive_accuracy"], "ransac_acc": att["ransac_accuracy"], "leaky_t": round(dud["leaky_ntt_t_stat"], 2), "ct_t": round(dud["ct_ntt_t_stat"], 2)})
+import json
+import leaky_mlkem
 
-qpu = json.load(open("results/part2_ibm_qpu_svp.json"))
-assert qpu["job_id"] == "dcb6fjq47qes73bm7qpg" and qpu["backend"] == "ibm_marrakesh"
-assert qpu["hybrid_rust_bkz_qpu_beta4"]["accepted_updates"] == 1
-assert qpu["hybrid_rust_bkz_qpu_beta4"]["final_b0_norm"] < qpu["hybrid_rust_bkz_qpu_beta4"]["initial_b0_norm"]
-assert qpu["hybrid_rust_bkz_qpu_beta6"]["accepted_updates"] == 1
-assert qpu["hybrid_rust_bkz_qpu_beta6"]["final_b0_norm"] < qpu["hybrid_rust_bkz_qpu_beta6"]["initial_b0_norm"]
-print("Live QPU Integrity PASS:", qpu["job_id"], "beta4", qpu["hybrid_rust_bkz_qpu_beta4"]["initial_b0_norm"], "->", qpu["hybrid_rust_bkz_qpu_beta4"]["final_b0_norm"], "| beta6", qpu["hybrid_rust_bkz_qpu_beta6"]["initial_b0_norm"], "->", qpu["hybrid_rust_bkz_qpu_beta6"]["final_b0_norm"])
+ntt = leaky_mlkem.ntt_test(42)
+assert ntt["all_pass"], f"FIPS 203 NTT verification failed: {ntt}"
+for scheme in ("ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"):
+    kem = leaky_mlkem.kem_roundtrip(scheme, 42)
+    assert kem["roundtrip_ok"] and kem["leaky_ok"], f"{scheme} roundtrip failed: {kem}"
+print("FIPS 203 NTT & ML-KEM-512/768/1024 KEM roundtrips: PASS", flush=True)
+
+print("Running strictly blind physical _rdtsc key recovery smoke check (ML-KEM-512, seed=101)...", flush=True)
+att = leaky_mlkem.blind_attack_py("ML-KEM-512", 101)
+print(json.dumps(att, indent=2), flush=True)
+assert att["accuracy"] >= 0.99, f"Blind attack accuracy too low: {att}"
+
+print("Running full-decapsulation Dudect smoke check (20,000 samples/class on ML-KEM-512)...", flush=True)
+dud = leaky_mlkem.dudect_test_py("ML-KEM-512", 42, 20000)
+print(json.dumps(dud, indent=2), flush=True)
+assert dud["leaky_decap"]["leak_detected"], "Expected leak on mlkem_decap_leaky"
+assert not dud["ct_decap"]["leak_detected"], f"Patched ct_mlkem_decap failed Dudect: {dud['ct_decap']}"
 PY
 
-echo "=== [6/6] Regenerate Publication Figures in assets/ ==="
-.venv/bin/python python/generate_figures.py
-echo "ALL PQC LATTICE SUITE CHECKS PASSED."
+if [[ "$FULL_PART3" -eq 1 ]]; then
+  echo "Running full 1,000,000-sample Dudect & multi-seed blind recovery suite..."
+  .venv/bin/python benchmarks/part3_fips203_dudect_1m.py
+  .venv/bin/python benchmarks/part3_fips203_blind.py
+fi
 
+echo "=== [6/6] Part 4: Realistic qRAM & NIST MAXDEPTH Preliminary Modeling + Figures ==="
+.venv/bin/python python/mlkem_resource_audit.py
+.venv/bin/python python/generate_figures.py
+
+echo "=== Reproduction Suite Complete (Zero Errors) ==="

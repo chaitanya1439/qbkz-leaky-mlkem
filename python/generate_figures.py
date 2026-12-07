@@ -112,17 +112,20 @@ def make_fig0_architecture(p1, p2_sim, p2_qpu, p3, p4):
             fontsize=8.6, fontweight="bold", color="#d2a8ff")
 
     # Box 3: Leaky ML-KEM
-    att = p3["noisy_hint_attack"]
-    dud = p3["dudect_1m"]
+    att = p3["blind_side_channel_attack"]
+    a512 = att["ML-KEM-512"]
+    a768 = att["ML-KEM-768"]
+    a1024 = att["ML-KEM-1024"]
+    dud = p3["dudect_1m_full_decapsulation"]
     draw_box(
         0.35, 0.55, 5.85, 3.0,
-        "PART 3: Leaky-ML-KEM (q=3329, n=64, k=2) & Dudect",
+        "PART 3: FIPS 203 Leaky-ML-KEM & 1M Full-Decap Dudect",
         [
-            "• Exact Negacyclic Ring NTT (psi=33, 10/10 KEM roundtrips)",
-            f"• {att['corrupted_outliers']}/{att['total_hints']} ({att['corrupted_outliers']/att['total_hints']*100:.1f}%) Outlier Hints: Naive DBDD = {att['naive_accuracy']*100:.0f}%",
-            f"• Block-RANSAC + Rust BKZ: {att['ransac_accuracy']*100:.0f}% Exact Recovery ({att['dim']}/{att['dim']})",
-            f"• Dudect 1M/class: leaky_ntt |t|={dud['leaky_ntt_t_stat']:.1f} (LEAK)",
-            f"• Branchless Barrett ct_ntt Patch: |t|={dud['ct_ntt_t_stat']:.2f} < 4.5 (PASS)",
+            "• Full FIPS 203 ML-KEM-512/768/1024 (N=256, Q=3329, ZETA=17)",
+            f"• Strictly Blind _rdtsc VictimDevice (0 solver secret access):",
+            f"  512: {a512['exact_key_recovery_count']}/{a512['num_keys']} exact | 768: {a768['exact_key_recovery_count']}/{a768['num_keys']} exact | 1024: {a1024['exact_key_recovery_count']}/{a1024['num_keys']} exact ({a1024['mean_coeff_accuracy']*100:.1f}% coeff)",
+            f"• Dudect 1M/class (full decap): leaky |t|={dud['leaky_decap']['t_stat']:.1f} (FAIL)",
+            f"• Branchless FIPS 203 Patch ct_mlkem_decap: |t|={dud['ct_decap']['t_stat']:.2f} < 4.5 (PASS)",
         ],
         border="#f78166", header_bg="#da3633"
     )
@@ -296,48 +299,71 @@ def make_fig2_part2(p2_sim, p2_qpu):
 
 
 def make_fig3_part3(p3):
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.4))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 5.6))
     fig.suptitle(
-        "Part 3 — Leaky-ML-KEM (q=3329, n=64, k=2): 18.95%-Outlier Attack & 1,000,000-Sample Dudect Proof",
-        fontsize=13, fontweight="bold", y=0.98
+        "Part 3 — Full FIPS 203 ML-KEM Blind Physical Timing Attack & 1,000,000-Sample Full-Decap Dudect Proof",
+        fontsize=12.8, fontweight="bold", y=0.98
     )
 
-    att = p3["noisy_hint_attack"]
-    out_pct = 100.0 * att["corrupted_outliers"] / att["total_hints"]
-    methods = [
-        f"Naive Kannan-DBDD\n({att['corrupted_outliers']}/{att['total_hints']} = {out_pct:.1f}% Outliers)",
-        f"Rust Block-RANSAC\n+ Kannan-DBDD"
-    ]
-    accs = [att["naive_accuracy"] * 100, att["ransac_accuracy"] * 100]
-    bars1 = ax1.bar(methods, accs, width=0.46, color=["#da3633", "#3fb950"])
-    for b, v in zip(bars1, accs):
-        ax1.text(b.get_x() + b.get_width()/2, v + 2.5, f"{v:.1f}%\n({int(round(v*att['dim']/100))}/{att['dim']} coeffs)",
-                 ha="center", va="bottom", fontsize=9.5, fontweight="bold")
-    ax1.set_ylim(0, 122)
-    ax1.set_ylabel("Secret Vector s Recovery Accuracy (%)")
-    ax1.set_title(f"Hint-LWE Recovery on dim={att['dim']} (Consensus={att['mean_consensus_rate']*100:.1f}%)")
-    ax1.grid(axis="y", linestyle="--", alpha=0.4)
+    att = p3["blind_side_channel_attack"]
+    schemes = ["ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"]
+    x = np.arange(len(schemes))
+    w = 0.36
+    gap = 0.04
 
-    dud = p3["dudect_1m"]
+    exact_rates = [att[s]["exact_key_recovery_rate"] * 100.0 for s in schemes]
+    coeff_accs = [att[s]["mean_coeff_accuracy"] * 100.0 for s in schemes]
+
+    b_exact = ax1.bar(x - w/2 - gap/2, exact_rates, w, label="Exact Full-Key Recovery (%)", color="#3fb950")
+    b_coeff = ax1.bar(x + w/2 + gap/2, coeff_accs, w, label="Mean Coefficient Accuracy (%)", color="#58a6ff")
+
+    for i, s in enumerate(schemes):
+        r = att[s]
+        ax1.text(
+            x[i] - w/2 - gap/2 - 0.02, exact_rates[i] + 2.2,
+            f"{exact_rates[i]:.1f}%\n({r['exact_key_recovery_count']}/{r['num_keys']})",
+            ha="center", va="bottom", fontsize=8.4, fontweight="bold", color="#7ee787"
+        )
+        ax1.text(
+            x[i] + w/2 + gap/2 + 0.03, coeff_accs[i] + 2.2,
+            f"{coeff_accs[i]:.2f}%\n{r['mean_total_probes']/1000:.1f}k prb",
+            ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#79c0ff"
+        )
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([f"{s}\n(dim={att[s]['dim']}, k={att[s]['k']})" for s in schemes])
+    ax1.set_ylim(0, 122)
+    ax1.set_ylabel("Blind Recovery Performance (%)")
+    ax1.set_title("Unseen-Key Blind Physical _rdtsc Recovery (Zero Secret Access)")
+    ax1.grid(axis="y", linestyle="--", alpha=0.4)
+    ax1.legend(loc="lower left", fontsize=8.6)
+
+    dud = p3["dudect_1m_full_decapsulation"]
+    leaky = dud["leaky_decap"]
+    ct = dud["ct_decap"]
     impls = [
-        f"Unpatched leaky_ntt\n({dud['samples_per_class']:,}/class)",
-        f"Patched ct_ntt\n({dud['samples_per_class']:,}/class)"
+        f"Unpatched mlkem_decap_leaky\n(Full FIPS 203, {dud['samples_per_class']:,}/class)",
+        f"Patched ct_mlkem_decap\n(Branchless FIPS 203, {dud['samples_per_class']:,}/class)",
     ]
-    tvals = [dud["leaky_ntt_t_stat"], dud["ct_ntt_t_stat"]]
+    tvals = [leaky["t_stat"], ct["t_stat"]]
     bars2 = ax2.bar(impls, tvals, width=0.46, color=["#f85149", "#2ea043"])
     ax2.axhline(4.5, color="#f0883e", linestyle="--", lw=2.0, label="Dudect Threshold |t| = 4.5 (Pass < 4.5)")
     ax2.set_yscale("log")
-    ax2.set_ylim(0.5, 15000)
-    ax2.text(bars2[0].get_x() + bars2[0].get_width()/2, tvals[0] * 1.35,
-             f"|t| = {tvals[0]:.2f}\nFAIL (Timing Leak)",
-             ha="center", va="bottom", fontsize=9.2, fontweight="bold")
-    ax2.text(bars2[1].get_x() + bars2[1].get_width()/2, tvals[1] * 1.18,
-             f"|t| = {tvals[1]:.2f}\nPASS (< 4.5)",
-             ha="center", va="bottom", fontsize=9.0, fontweight="bold", color="#7ee787")
+    ax2.set_ylim(0.3, 25000)
+    ax2.text(
+        bars2[0].get_x() + bars2[0].get_width()/2, tvals[0] * 1.35,
+        f"|t| = {tvals[0]:.2f} (cropped)\n|t| = {leaky['t_stat_uncropped']:.2f} (raw)\nFAIL (Leak Detected)",
+        ha="center", va="bottom", fontsize=8.8, fontweight="bold"
+    )
+    ax2.text(
+        bars2[1].get_x() + bars2[1].get_width()/2, tvals[1] * 1.25,
+        f"|t| = {tvals[1]:.3f} (cropped)\n|t| = {ct['t_stat_uncropped']:.3f} (raw)\nPASS (< 4.5)",
+        ha="center", va="bottom", fontsize=8.8, fontweight="bold", color="#7ee787"
+    )
     ax2.set_ylabel("Welch's |t|-statistic (Log Scale)")
-    ax2.set_title("Dudect Statistical Timing Audit (1.6M Cropped Samples Total)")
+    ax2.set_title("Full-Decapsulation Dudect Proof (2M Executions / Impl)")
     ax2.grid(axis="y", linestyle="--", alpha=0.4)
-    ax2.legend(loc="upper right", fontsize=8.8)
+    ax2.legend(loc="upper right", fontsize=8.6)
 
     plt.tight_layout(rect=[0, 0, 1, 0.94])
     plt.savefig(ASSETS / "fig3_part3_leaky_mlkem_dudect.png", bbox_inches="tight")
@@ -348,8 +374,8 @@ def make_fig4_part4(p4):
     schemes = ["ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"]
     x = np.arange(len(schemes))
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5.8))
-    fig.suptitle("Part 4 — The ML-KEM Showdown Matrix: The qRAM Illusion & NIST MAXDEPTH Audit",
-                 fontsize=13.5, fontweight="bold", y=0.98)
+    fig.suptitle("Part 4 — The ML-KEM Showdown Matrix (Preliminary FTQC+qRAM & NIST MAXDEPTH Modeling Guidance)",
+                 fontsize=12.8, fontweight="bold", y=0.98)
 
     w = 0.14
     qrw = [p4[s]["naive_free_qram_chailloux_loyer_log2"] for s in schemes]

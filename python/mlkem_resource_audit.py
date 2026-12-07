@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Part 4 — The ML-KEM Showdown Matrix (Classical BDGL vs Naive Quantum vs Realistic FTQC + qRAM).
+"""Part 4 — The ML-KEM Showdown Matrix (Classical BDGL vs Naive Quantum vs Preliminary FTQC+qRAM Modeling).
 
-Models ML-KEM-512, ML-KEM-768, and ML-KEM-1024 (NIST FIPS 203):
+Preliminary analytical resource model for ML-KEM-512, ML-KEM-768, and ML-KEM-1024 (NIST FIPS 203):
 - First-principles Albrecht primal-uSVP BKZ blocksize beta computation + published Core-SVP cross-check.
 - Classical BDGL Sieving (2^{0.292 beta}) vs Free-qRAM Laarhoven (2^{0.265 beta}) / Chailloux-Loyer (2^{0.257 beta}).
-- Realistic Surface-Code FTQC + Explicit Circuit-QROM (O(M) lookup gates, unbatched & batched)
-  vs Bucket-Brigade Tree-qRAM (O(log M) T-depth + O(M) routing qubits) under NIST MAXDEPTH (2^40, 2^64, 2^96).
+- Preliminary Surface-Code FTQC + Explicit Circuit-QROM (O(M) lookup gates, unbatched & batched)
+  vs Bucket-Brigade Tree-qRAM (O(log M) T-depth + O(M) routing qubits) under NIST MAXDEPTH (2^40, 2^64, 2^96)
+  modeling guidance (NOT established physical hardware limits or executed quantum attacks).
 """
 
 import json
@@ -132,7 +133,8 @@ def compute_ftqc_models(beta: int, k: int, maxdepth_exp: int):
 def main():
     results = {}
     print("=" * 98)
-    print("Part 4: ML-KEM Security Showdown Matrix (Classical vs Naive Quantum vs Realistic FTQC+qRAM)")
+    print("Part 4: ML-KEM Showdown Matrix (Preliminary FTQC+qRAM & NIST MAXDEPTH Modeling Guidance)")
+    print("Note: Analytical resource estimates only — not physical hardware limits or executed attacks.")
     print("=" * 98)
 
     for name, p in MLKEM_PARAMS.items():
@@ -176,15 +178,15 @@ def main():
             f"{name:<12} {beta_str:>14} {s_bdgl:>13} {s_laar:>13} {s_chlo:>11} {s_qrom:>16} {s_tq:>19}"
         )
 
-    print("\nNIST MAXDEPTH Sensitivity (Effective Quantum Security Bits, Circuit-QROM Batched vs Classical BDGL):")
-    print(f"{'Scheme':<12} {'BDGL':>10} {'D=2^40':>12} {'D=2^64':>12} {'D=2^96':>12} {'Verdict'}")
+    print("\nNIST MAXDEPTH Modeling Guidance (Circuit-QROM Batched Effective Cost vs Classical BDGL):")
+    print(f"{'Scheme':<12} {'BDGL':>10} {'D=2^40':>12} {'D=2^64':>12} {'D=2^96':>12} {'Model Comparison'}")
     print("-" * 82)
     for name, r in results.items():
         d40 = f"2^{r['ftqc_by_maxdepth']['2^40']['circuit_qrom_batched']['effective_security_bits']}"
         d64 = f"2^{r['ftqc_by_maxdepth']['2^64']['circuit_qrom_batched']['effective_security_bits']}"
         d96 = f"2^{r['ftqc_by_maxdepth']['2^96']['circuit_qrom_batched']['effective_security_bits']}"
         bd = f"2^{r['classical_bdgl_log2_gates']}"
-        print(f"{name:<12} {bd:>10} {d40:>12} {d64:>12} {d96:>12}  Classical BDGL wins at all D_max!")
+        print(f"{name:<12} {bd:>10} {d40:>12} {d64:>12} {d96:>12}  Model favors classical BDGL under D_max")
 
     with open(RESULT_DIR / "part4_mlkem_showdown_matrix.json", "w") as f:
         json.dump(results, f, indent=2)

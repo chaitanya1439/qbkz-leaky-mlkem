@@ -1,0 +1,26 @@
+{
+  "parameter_set": "ML-KEM-512",
+  "seed": 42,
+  "samples_per_class": 1000000,
+  "elapsed_sec": 339.343,
+  "temp_before_c": 62.0,
+  "temp_after_c": 94.0,
+  "leaky_decap": {
+    "test_name": "mlkem_decap_leaky (full FIPS 203)",
+    "samples_per_class": 1000000,
+    "t_stat": 4130.369455053057,
+    "t_stat_uncropped": 2198.6036420502865,
+    "mean_fixed": 255064.94994149866,
+    "mean_random": 158507.33961562836,
+    "leak_detected": true
+  },
+  "ct_decap": {
+    "test_name": "ct_mlkem_decap (patched FIPS 203)",
+    "samples_per_class": 1000000,
+    "t_stat": 0.7092598668891742,
+    "t_stat_uncropped": 1.223394842655891,
+    "mean_fixed": 146897.86897032236,
+    "mean_random": 146893.40012287375,
+    "leak_detected": false
+  }
+}

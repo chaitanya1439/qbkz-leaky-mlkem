@@ -11,3 +11,4 @@ crate-type = ["cdylib", "rlib"]
 pyo3 = { version = "=0.22.6", features = ["extension-module"] }
 lattice-rs = { path = "../lattice-rs" }
 rand = "=0.8.8"
+sha3 = "0.10"
