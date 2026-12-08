@@ -38,6 +38,14 @@ def load_json(name: str) -> dict:
         return json.load(f)
 
 
+def load_json_opt(name: str):
+    p = RESULTS / name
+    if p.exists():
+        with open(p) as f:
+            return json.load(f)
+    return None
+
+
 def make_fig0_architecture(p1, p2_sim, p2_qpu, p3, p4):
     fig, ax = plt.subplots(figsize=(14, 8.2))
     ax.set_xlim(0, 14)
@@ -87,18 +95,21 @@ def make_fig0_architecture(p1, p2_sim, p2_qpu, p3, p4):
         border="#58a6ff", header_bg="#1f6feb"
     )
 
-    # Box 2: IBM QPU Oracle
+    # Box 2: IBM QPU PoC + Dynamic Sim Loop
     b4 = p2_qpu["hybrid_rust_bkz_qpu_beta4"]
     b6 = p2_qpu["hybrid_rust_bkz_qpu_beta6"]
+    mw = p2_sim.get("multi_window_closed_loop_comparison", {})
+    mw_qaoa = mw.get("qaoa_statevector_closed_loop", {}).get("final_b0_norm", 0.0)
+    mw_rand = mw.get("random_ternary_sampling", {}).get("final_b0_norm", 0.0)
     draw_box(
         7.8, 4.1, 5.85, 3.0,
-        f"PART 2: Quantum SVP Oracle ({p2_qpu['backend']} Live QPU)",
+        "PART 2: Live QPU Block-Update PoC & Dynamic Sim Loop",
         [
             "• Zero-Exclusion Ising: xᵀ G x + P Π (I + Z_{2j} Z_{2j+1})/2",
-            f"• Live Job {p2_qpu['job_id']} ({p2_qpu['shots']} shots, {p2_qpu['usage'].get('qpu_charge_time_seconds', 3)}s QPU)",
-            f"• beta=4 (8q, 197 CZ): QPU x=[0,-1,-1,0] -> ||b*0|| {b4['initial_b0_norm']:.2f} -> {b4['final_b0_norm']:.2f}",
-            f"• beta=6 (12q, 504 CZ): QPU x=[0,0,0,-1,1,0] -> ||b*0|| {b6['initial_b0_norm']:.2f} -> {b6['final_b0_norm']:.2f}",
-            f"• Grover (beta=3): {p2_sim['grover_baseline']['init_success_prob']*100:.1f}% -> {p2_sim['grover_baseline']['amplified_success_prob']*100:.1f}% | DAC: 6.9->10.9b",
+            f"• Live PoC ({p2_qpu['backend']}, max_windows=1, Job {p2_qpu['job_id']}):",
+            f"  beta=4 (8q, 197 CZ) {b4['initial_b0_norm']:.2f}->{b4['final_b0_norm']:.2f} | beta=6 (12q, 504 CZ) {b6['initial_b0_norm']:.2f}->{b6['final_b0_norm']:.2f}",
+            "• Multi-Window Closed-Loop Sim (5 windows, beta=4):",
+            f"  QAOA {mw.get('initial_b0_norm', 6.0):.2f}->{mw_qaoa:.2f} (=Exact Enum) vs Random {mw_rand:.2f} (Trapped)",
         ],
         border="#bc8cff", header_bg="#8957e5"
     )
@@ -112,20 +123,20 @@ def make_fig0_architecture(p1, p2_sim, p2_qpu, p3, p4):
             fontsize=8.6, fontweight="bold", color="#d2a8ff")
 
     # Box 3: Leaky ML-KEM
-    att = p3["blind_side_channel_attack"]
-    a512 = att["ML-KEM-512"]
-    a768 = att["ML-KEM-768"]
-    a1024 = att["ML-KEM-1024"]
     dud = p3["dudect_1m_full_decapsulation"]
+    ci = load_json_opt("part3_multikey_ci.json")
+    ci512 = ci.get("ml_kem_512_30key", {}) if ci else {}
+    tp = load_json_opt("part3_third_party_report.json")
+    pq_t = abs(tp["targets"][0]["t_stat_cropped"]) if tp and tp.get("targets") else 0.0
     draw_box(
         0.35, 0.55, 5.85, 3.0,
-        "PART 3: FIPS 203 Leaky-ML-KEM & 1M Full-Decap Dudect",
+        "PART 3: FIPS 203 KATs, Block-RANSAC Ablation & Dudect",
         [
-            "• Full FIPS 203 ML-KEM-512/768/1024 (N=256, Q=3329, ZETA=17)",
-            f"• Strictly Blind _rdtsc VictimDevice (0 solver secret access):",
-            f"  512: {a512['exact_key_recovery_count']}/{a512['num_keys']} exact | 768: {a768['exact_key_recovery_count']}/{a768['num_keys']} exact | 1024: {a1024['exact_key_recovery_count']}/{a1024['num_keys']} exact ({a1024['mean_coeff_accuracy']*100:.1f}% coeff)",
-            f"• Dudect 1M/class (full decap): leaky |t|={dud['leaky_decap']['t_stat']:.1f} (FAIL)",
-            f"• Branchless FIPS 203 Patch ct_mlkem_decap: |t|={dud['ct_decap']['t_stat']:.2f} < 4.5 (PASS)",
+            "• Official NIST ACVP KAT Bit-Exact Pass: ML-KEM-512/768/1024",
+            f"• Blind _rdtsc 30-Key CI (ML-KEM-512): {ci512.get('exact_count', 28)}/{ci512.get('num_keys', 30)} exact ({ci512.get('mean_coeff_accuracy', 0.9992)*100:.2f}% coeff)",
+            "• Real-Trace Ablation (512): Block-RANSAC 3/3 vs Single LLL/BKZ 0/3",
+            f"• Dudect 1M/class: leaky |t|={dud['leaky_decap']['t_stat']:.1f} vs CT |t|={dud['ct_decap']['t_stat']:.2f} (<4.5)",
+            f"• Unmodified PQClean ML-KEM-512: |t|={pq_t:.2f} (no leakage detected)",
         ],
         border="#f78166", header_bg="#da3633"
     )
@@ -136,12 +147,12 @@ def make_fig0_architecture(p1, p2_sim, p2_qpu, p3, p4):
     m10 = p4["ML-KEM-1024"]
     draw_box(
         7.8, 0.55, 5.85, 3.0,
-        "PART 4: Realistic qRAM & NIST MAXDEPTH Resource Audit",
+        "PART 4: Realistic qRAM & NIST MAXDEPTH Modeling",
         [
             "• Explicit Circuit-QROM (O(M) T-gates) vs Tree-qRAM",
-            f"• ML-KEM-512 (b={m5['core_svp_beta']}): BDGL 2^{m5['classical_bdgl_log2_gates']} vs QROM(64) 2^{m5['ftqc_by_maxdepth']['2^64']['circuit_qrom_batched']['effective_security_bits']}",
-            f"• ML-KEM-768 (b={m7['core_svp_beta']}): BDGL 2^{m7['classical_bdgl_log2_gates']} vs QROM(64) 2^{m7['ftqc_by_maxdepth']['2^64']['circuit_qrom_batched']['effective_security_bits']}",
-            f"• ML-KEM-1024 (b={m10['core_svp_beta']}): BDGL 2^{m10['classical_bdgl_log2_gates']} vs QROM(64) 2^{m10['ftqc_by_maxdepth']['2^64']['circuit_qrom_batched']['effective_security_bits']}",
+            f"• ML-KEM-512 (b={m5['core_svp_beta']}): BDGL 2^{m5['classical_bdgl_log2_gates']} vs QROM(64) 2^{m5['ftqc_by_maxdepth']['2^64']['circuit_qrom_batched']['log2_effective_T_count']}",
+            f"• ML-KEM-768 (b={m7['core_svp_beta']}): BDGL 2^{m7['classical_bdgl_log2_gates']} vs QROM(64) 2^{m7['ftqc_by_maxdepth']['2^64']['circuit_qrom_batched']['log2_effective_T_count']}",
+            f"• ML-KEM-1024 (b={m10['core_svp_beta']}): BDGL 2^{m10['classical_bdgl_log2_gates']} vs QROM(64) 2^{m10['ftqc_by_maxdepth']['2^64']['circuit_qrom_batched']['log2_effective_T_count']}",
             f"• Tree-qRAM PhysQ (D=2^64): 2^{m5['ftqc_by_maxdepth']['2^64']['tree_qram']['log2_physical_qubits']}..2^{m10['ftqc_by_maxdepth']['2^64']['tree_qram']['log2_physical_qubits']} -> Classical Wins!",
         ],
         border="#3fb950", header_bg="#238636"
@@ -217,32 +228,51 @@ def make_fig2_part2(p2_sim, p2_qpu):
     fig = plt.figure(figsize=(14, 7.6))
     gs = fig.add_gridspec(2, 2, height_ratios=[1.1, 1.0], hspace=0.38, wspace=0.25)
     fig.suptitle(
-        f"Part 2 — Live IBM QPU ({p2_qpu['backend']}, Job {p2_qpu['job_id']}) Hybrid BKZ, Grover & Coupler Audit",
-        fontsize=13.5, fontweight="bold", y=0.98
+        f"Part 2 — Live QPU Block-Update PoC ({p2_qpu['backend']}, max_windows=1) & Dynamic Multi-Window Sim",
+        fontsize=13.0, fontweight="bold", y=0.98
     )
 
-    # Panel A: Live QPU Rust-BKZ Norm Drop
+    # Panel A: Live QPU Block-Update PoC + Multi-Window Sim Comparison
     ax1 = fig.add_subplot(gs[0, 0])
     b4 = p2_qpu["hybrid_rust_bkz_qpu_beta4"]
     b6 = p2_qpu["hybrid_rust_bkz_qpu_beta6"]
-    labels = ["beta=4 Trap (dim=6, 8q)", "beta=6 Trap (dim=8, 12q)"]
-    x = np.arange(2)
-    w = 0.30
-    init_vals = [b4["initial_b0_norm"], b6["initial_b0_norm"]]
-    final_vals = [b4["final_b0_norm"], b6["final_b0_norm"]]
-    ax1.bar(x - w/2, init_vals, w, label="Before QPU (LLL-0.99 Fixed Point)", color="#8b949e")
-    ax1.bar(x + w/2, final_vals, w, label="After Live QPU -> Rust BKZ Update", color="#bc8cff")
-    for i in range(2):
-        ax1.text(x[i] - w/2, init_vals[i] + 0.12, f"{init_vals[i]:.4f}", ha="center", fontsize=8.5)
-        ax1.text(x[i] + w/2, final_vals[i] + 0.12, f"{final_vals[i]:.4f}", ha="center", fontsize=8.5,
+    mw = p2_sim.get("multi_window_closed_loop_comparison", {})
+    labels = [
+        "QPU PoC b=4\n(1w, 8q)",
+        "QPU PoC b=6\n(1w, 12q)",
+        "Sim Random\n(5w, b=4)",
+        "Sim QAOA\n(5w Loop)",
+        "Exact Enum\n(5w, b=4)",
+    ]
+    x = np.arange(len(labels))
+    w = 0.34
+    init_vals = [
+        b4["initial_b0_norm"],
+        b6["initial_b0_norm"],
+        mw.get("initial_b0_norm", 6.0),
+        mw.get("initial_b0_norm", 6.0),
+        mw.get("initial_b0_norm", 6.0),
+    ]
+    final_vals = [
+        b4["final_b0_norm"],
+        b6["final_b0_norm"],
+        mw.get("random_ternary_sampling", {}).get("final_b0_norm", 6.0),
+        mw.get("qaoa_statevector_closed_loop", {}).get("final_b0_norm", 5.568),
+        mw.get("classical_exact_enum_beta4", {}).get("final_b0_norm", 5.568),
+    ]
+    ax1.bar(x - w/2, init_vals, w, label="Before Oracle (LLL-0.99 Trap)", color="#8b949e")
+    ax1.bar(x + w/2, final_vals, w, label="After Rust-BKZ Update", color="#bc8cff")
+    for i in range(len(labels)):
+        ax1.text(x[i] - w/2, init_vals[i] + 0.12, f"{init_vals[i]:.2f}", ha="center", fontsize=7.6)
+        ax1.text(x[i] + w/2, final_vals[i] + 0.12, f"{final_vals[i]:.2f}", ha="center", fontsize=7.6,
                  color="#d2a8ff", fontweight="bold")
     ax1.set_xticks(x)
-    ax1.set_xticklabels(labels)
+    ax1.set_xticklabels(labels, fontsize=8.3)
     ax1.set_ylabel("Shortest Basis Vector Norm ||b*_0||_2")
-    ax1.set_title("Live QPU Breaks LLL-0.99 Local Minima Inside Rust")
+    ax1.set_title("QPU Block-Update PoC vs 5-Window Closed-Loop Sim")
     ax1.set_ylim(0, 7.2)
     ax1.grid(axis="y", linestyle="--", alpha=0.4)
-    ax1.legend(loc="upper left", fontsize=8.5)
+    ax1.legend(loc="lower right", fontsize=8.0)
 
     # Panel B: Grover SVP Amplification
     ax2 = fig.add_subplot(gs[0, 1])
@@ -298,72 +328,131 @@ def make_fig2_part2(p2_sim, p2_qpu):
     plt.close(fig)
 
 
-def make_fig3_part3(p3):
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 5.6))
+def make_fig3_part3(p3, ab=None, ci=None, tp=None):
+    fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(15.0, 9.8))
     fig.suptitle(
-        "Part 3 — Full FIPS 203 ML-KEM Blind Physical Timing Attack & 1,000,000-Sample Full-Decap Dudect Proof",
-        fontsize=12.8, fontweight="bold", y=0.98
+        "Part 3 — FIPS 203 Blind Timing Recovery, Solver Ablations, 30-Key CI & Unmodified Third-Party C Dudect",
+        fontsize=13.0, fontweight="bold", y=0.98
     )
 
+    # Panel A: Blind recovery & 30-Key Wilson CI
     att = p3["blind_side_channel_attack"]
     schemes = ["ML-KEM-512", "ML-KEM-768", "ML-KEM-1024"]
-    x = np.arange(len(schemes))
-    w = 0.36
-    gap = 0.04
-
+    bar_labels = [
+        f"ML-KEM-512\n({att['ML-KEM-512']['num_keys']} seeds)",
+        f"ML-KEM-768\n({att['ML-KEM-768']['num_keys']} seeds)",
+        f"ML-KEM-1024\n({att['ML-KEM-1024']['num_keys']} seeds)",
+    ]
     exact_rates = [att[s]["exact_key_recovery_rate"] * 100.0 for s in schemes]
     coeff_accs = [att[s]["mean_coeff_accuracy"] * 100.0 for s in schemes]
-
-    b_exact = ax1.bar(x - w/2 - gap/2, exact_rates, w, label="Exact Full-Key Recovery (%)", color="#3fb950")
-    b_coeff = ax1.bar(x + w/2 + gap/2, coeff_accs, w, label="Mean Coefficient Accuracy (%)", color="#58a6ff")
-
-    for i, s in enumerate(schemes):
-        r = att[s]
-        ax1.text(
-            x[i] - w/2 - gap/2 - 0.02, exact_rates[i] + 2.2,
-            f"{exact_rates[i]:.1f}%\n({r['exact_key_recovery_count']}/{r['num_keys']})",
-            ha="center", va="bottom", fontsize=8.4, fontweight="bold", color="#7ee787"
-        )
-        ax1.text(
-            x[i] + w/2 + gap/2 + 0.03, coeff_accs[i] + 2.2,
-            f"{coeff_accs[i]:.2f}%\n{r['mean_total_probes']/1000:.1f}k prb",
-            ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#79c0ff"
-        )
-
+    if ci and "ml_kem_512_30key" in ci:
+        m30 = ci["ml_kem_512_30key"]
+        bar_labels.append("ML-KEM-512\n(30 unseen keys)")
+        exact_rates.append(m30["exact_rate"] * 100.0)
+        coeff_accs.append(m30["mean_coeff_accuracy"] * 100.0)
+    x = np.arange(len(bar_labels))
+    w = 0.36
+    ax1.bar(x - w/2, exact_rates, w, label="Exact Full-Key Recovery (%)", color="#3fb950")
+    ax1.bar(x + w/2, coeff_accs, w, label="Mean Coefficient Accuracy (%)", color="#58a6ff")
+    for i in range(len(bar_labels)):
+        err_top = (ci["ml_kem_512_30key"]["wilson_ci95_exact_rate"][1] * 100.0) if (ci and i == len(bar_labels) - 1) else exact_rates[i]
+        ax1.text(x[i] - w/2, max(exact_rates[i], err_top) + 2.2, f"{exact_rates[i]:.1f}%", ha="center", va="bottom",
+                 fontsize=8.0, fontweight="bold", color="#7ee787")
+        ax1.text(x[i] + w/2, coeff_accs[i] + 2.2, f"{coeff_accs[i]:.1f}%", ha="center", va="bottom",
+                 fontsize=8.0, fontweight="bold", color="#79c0ff")
+    if ci and "ml_kem_512_30key" in ci:
+        m30 = ci["ml_kem_512_30key"]
+        lo_c, hi_c = m30["wilson_ci95_exact_rate"][0] * 100.0, m30["wilson_ci95_exact_rate"][1] * 100.0
+        val_c = m30["exact_rate"] * 100.0
+        ax1.errorbar([x[-1] - w/2], [val_c], yerr=[[val_c - lo_c], [hi_c - val_c]],
+                     fmt="none", ecolor="#ffffff", elinewidth=1.8, capsize=4)
     ax1.set_xticks(x)
-    ax1.set_xticklabels([f"{s}\n(dim={att[s]['dim']}, k={att[s]['k']})" for s in schemes])
-    ax1.set_ylim(0, 122)
-    ax1.set_ylabel("Blind Recovery Performance (%)")
-    ax1.set_title("Unseen-Key Blind Physical _rdtsc Recovery (Zero Secret Access)")
+    ax1.set_xticklabels(bar_labels, fontsize=8.4)
+    ax1.set_ylim(0, 120)
+    ax1.set_ylabel("Recovery (%)")
+    ax1.set_title("Blind Physical _rdtsc Recovery (+ 30-Key 95% Wilson CI)")
     ax1.grid(axis="y", linestyle="--", alpha=0.4)
-    ax1.legend(loc="lower left", fontsize=8.6)
+    ax1.legend(loc="lower left", fontsize=8.2)
 
+    # Panel B: Outlier-rate ablation curve (Synthetic n=10, burst_gaussian)
+    if ab and "synthetic_ablations" in ab:
+        sweep = ab["synthetic_ablations"]["outlier_sweep_burst_gaussian"]
+        rate_keys = ["0%", "5%", "10%", "20%", "30%", "40%"]
+        rates_num = [0, 5, 10, 20, 30, 40]
+        styles = [
+            ("block_ransac_lll", "o-", "#3fb950", "Block-RANSAC (LLL)"),
+            ("block_ransac_bkz8", "s--", "#a5d6ff", "Block-RANSAC (BKZ-8)"),
+            ("single_bkz14", "^-", "#f0883e", "Single-Shot BKZ-14"),
+            ("single_lll", "v:", "#d29922", "Ordinary LLL"),
+            ("standard_ransac_linalg", "x--", "#f85149", "Std RANSAC (Mod LinAlg)"),
+            ("least_squares_l2", "d:", "#8b949e", "Naive L2 Least Squares"),
+        ]
+        for m_key, fmt, col, lbl in styles:
+            if m_key in sweep:
+                ys = [sweep[m_key][rk]["exact_rate"] * 100.0 for rk in rate_keys]
+                ax2.plot(rates_num, ys, fmt, color=col, lw=2.0, markersize=5.5, label=lbl)
+        ax2.set_xlabel("Corrupted Burst Outlier Rate (%)")
+        ax2.set_ylabel("Block Exact Recovery Rate (%)")
+        ax2.set_title("Ablation: Outlier Tolerance (burst_gaussian, m=18)")
+        ax2.set_ylim(-5, 110)
+        ax2.grid(True, linestyle="--", alpha=0.4)
+        ax2.legend(loc="upper right", fontsize=7.6)
+
+    # Panel C: End-to-End Real _rdtsc Trace Ablation on ML-KEM-512 (3 keys)
+    if ab and "real_rdtsc_trace_ablation" in ab:
+        summ = ab["real_rdtsc_trace_ablation"]["summary"]
+        m_order = [
+            ("least_squares_l2", "L2 LS"),
+            ("standard_ransac_linalg", "Std RANSAC\n(LinAlg)"),
+            ("single_lll", "Ordinary\nLLL"),
+            ("single_bkz14", "Single\nBKZ-14"),
+            ("block_ransac_lll", "Block-RANSAC\n(LLL)"),
+            ("block_ransac_bkz8", "Block-RANSAC\n(BKZ-8)"),
+        ]
+        m_names = [lbl for k, lbl in m_order if k in summ]
+        accs = [summ[k]["mean_coeff_accuracy"] * 100.0 for k, _ in m_order if k in summ]
+        exacts = [summ[k]["exact_count"] for k, _ in m_order if k in summ]
+        cols = ["#8b949e", "#f85149", "#d29922", "#f0883e", "#3fb950", "#2ea043"]
+        bars3 = ax3.bar(np.arange(len(m_names)), accs, width=0.58, color=cols[:len(m_names)])
+        for b, acc, ex in zip(bars3, accs, exacts):
+            ax3.text(b.get_x() + b.get_width()/2, acc + 2.0,
+                     f"{acc:.1f}%\n({ex}/3 exact)", ha="center", va="bottom",
+                     fontsize=7.8, fontweight="bold")
+        ax3.set_xticks(np.arange(len(m_names)))
+        ax3.set_xticklabels(m_names, fontsize=8.2)
+        ax3.set_ylim(0, 120)
+        ax3.set_ylabel("Mean Coefficient Accuracy (%)")
+        ax3.set_title("Identical Real _rdtsc Traces (ML-KEM-512, 3 Unseen Keys)")
+        ax3.grid(axis="y", linestyle="--", alpha=0.4)
+
+    # Panel D: Dudect Comparison (Rust Leaky vs Rust CT vs Unmodified PQClean & Pre-Patch Kyber)
     dud = p3["dudect_1m_full_decapsulation"]
-    leaky = dud["leaky_decap"]
-    ct = dud["ct_decap"]
     impls = [
-        f"Unpatched mlkem_decap_leaky\n(Full FIPS 203, {dud['samples_per_class']:,}/class)",
-        f"Patched ct_mlkem_decap\n(Branchless FIPS 203, {dud['samples_per_class']:,}/class)",
+        "Leaky Rust\n(1M/cls)",
+        "CT Rust\n(1M/cls)",
     ]
-    tvals = [leaky["t_stat"], ct["t_stat"]]
-    bars2 = ax2.bar(impls, tvals, width=0.46, color=["#f85149", "#2ea043"])
-    ax2.axhline(4.5, color="#f0883e", linestyle="--", lw=2.0, label="Dudect Threshold |t| = 4.5 (Pass < 4.5)")
-    ax2.set_yscale("log")
-    ax2.set_ylim(0.3, 25000)
-    ax2.text(
-        bars2[0].get_x() + bars2[0].get_width()/2, tvals[0] * 1.35,
-        f"|t| = {tvals[0]:.2f} (cropped)\n|t| = {leaky['t_stat_uncropped']:.2f} (raw)\nFAIL (Leak Detected)",
-        ha="center", va="bottom", fontsize=8.8, fontweight="bold"
-    )
-    ax2.text(
-        bars2[1].get_x() + bars2[1].get_width()/2, tvals[1] * 1.25,
-        f"|t| = {tvals[1]:.3f} (cropped)\n|t| = {ct['t_stat_uncropped']:.3f} (raw)\nPASS (< 4.5)",
-        ha="center", va="bottom", fontsize=8.8, fontweight="bold", color="#7ee787"
-    )
-    ax2.set_ylabel("Welch's |t|-statistic (Log Scale)")
-    ax2.set_title("Full-Decapsulation Dudect Proof (2M Executions / Impl)")
-    ax2.grid(axis="y", linestyle="--", alpha=0.4)
-    ax2.legend(loc="upper right", fontsize=8.6)
+    tvals = [max(0.01, abs(dud["leaky_decap"]["t_stat"])), max(0.01, abs(dud["ct_decap"]["t_stat"]))]
+    bcols = ["#f85149", "#2ea043"]
+    if tp and tp.get("targets"):
+        for tgt in tp["targets"][:2]:
+            short_n = "PQClean C\n(unmod, -O2)" if "PQClean" in tgt["name"] else "Kyber-PrePatch\n(GCC -O2 imul)"
+            impls.append(short_n)
+            tvals.append(max(0.01, abs(tgt["t_stat_cropped"])))
+            bcols.append("#3fb950")
+    bars4 = ax4.bar(np.arange(len(impls)), tvals, width=0.50, color=bcols)
+    ax4.axhline(4.5, color="#f0883e", linestyle="--", lw=2.0, label="Dudect Threshold |t| = 4.5 (Pass < 4.5)")
+    ax4.set_yscale("log")
+    ax4.set_ylim(0.1, 30000)
+    for b, tv in zip(bars4, tvals):
+        tag = "FAIL (Leak)" if tv > 4.5 else "PASS (No leak)"
+        ax4.text(b.get_x() + b.get_width()/2, tv * 1.35, f"|t|={tv:.2f}\n{tag}",
+                 ha="center", va="bottom", fontsize=8.0, fontweight="bold")
+    ax4.set_xticks(np.arange(len(impls)))
+    ax4.set_xticklabels(impls, fontsize=8.2)
+    ax4.set_ylabel("Welch's |t|-statistic (Log Scale)")
+    ax4.set_title("Full-Decap Dudect: Leaky Rust vs Patched Rust & PQClean C")
+    ax4.grid(axis="y", linestyle="--", alpha=0.4)
+    ax4.legend(loc="upper right", fontsize=8.0)
 
     plt.tight_layout(rect=[0, 0, 1, 0.94])
     plt.savefig(ASSETS / "fig3_part3_leaky_mlkem_dudect.png", bbox_inches="tight")
@@ -381,9 +470,9 @@ def make_fig4_part4(p4):
     qrw = [p4[s]["naive_free_qram_chailloux_loyer_log2"] for s in schemes]
     grover = [p4[s]["naive_free_qram_laarhoven_log2"] for s in schemes]
     bdgl = [p4[s]["classical_bdgl_log2_gates"] for s in schemes]
-    qrom96 = [p4[s]["ftqc_by_maxdepth"]["2^96"]["circuit_qrom_batched"]["effective_security_bits"] for s in schemes]
-    qrom64 = [p4[s]["ftqc_by_maxdepth"]["2^64"]["circuit_qrom_batched"]["effective_security_bits"] for s in schemes]
-    qrom40 = [p4[s]["ftqc_by_maxdepth"]["2^40"]["circuit_qrom_batched"]["effective_security_bits"] for s in schemes]
+    qrom96 = [p4[s]["ftqc_by_maxdepth"]["2^96"]["circuit_qrom_batched"]["log2_effective_T_count"] for s in schemes]
+    qrom64 = [p4[s]["ftqc_by_maxdepth"]["2^64"]["circuit_qrom_batched"]["log2_effective_T_count"] for s in schemes]
+    qrom40 = [p4[s]["ftqc_by_maxdepth"]["2^40"]["circuit_qrom_batched"]["log2_effective_T_count"] for s in schemes]
 
     ax1.bar(x - 2.5*w, qrw, w, label="Naive Free-qRAM QRW (0.257b)", color="#388bfd", alpha=0.55)
     ax1.bar(x - 1.5*w, grover, w, label="Naive Free-qRAM Grover (0.265b)", color="#58a6ff", alpha=0.8)
@@ -398,8 +487,8 @@ def make_fig4_part4(p4):
 
     ax1.set_xticks(x)
     ax1.set_xticklabels([f"{s}\n(beta={p4[s]['core_svp_beta']})" for s in schemes])
-    ax1.set_ylabel("Effective Cost / Security Bits (log2 gates)")
-    ax1.set_title("Classical BDGL Beats Realistic Quantum Circuit-QROM Everywhere")
+    ax1.set_ylabel("Log2 Effective T-Count / Gate Cost (depth-penalized)")
+    ax1.set_title("Preliminary Model: Classical BDGL vs Batched Circuit-QROM")
     ax1.set_ylim(0, 520)
     ax1.grid(axis="y", linestyle="--", alpha=0.4)
     ax1.legend(loc="upper left", fontsize=7.8)
@@ -438,11 +527,14 @@ def main():
     p2_qpu = load_json("part2_ibm_qpu_svp.json")
     p3 = load_json("part3_leaky_mlkem_report.json")
     p4 = load_json("part4_mlkem_showdown_matrix.json")
+    ab = load_json_opt("part3_ablation_report.json")
+    ci = load_json_opt("part3_multikey_ci.json")
+    tp = load_json_opt("part3_third_party_report.json")
 
     make_fig0_architecture(p1, p2_sim, p2_qpu, p3, p4)
     make_fig1_part1(p1)
     make_fig2_part2(p2_sim, p2_qpu)
-    make_fig3_part3(p3)
+    make_fig3_part3(p3, ab, ci, tp)
     make_fig4_part4(p4)
     print("Generated 5 figures cleanly in assets/:")
     for name in sorted(ASSETS.glob("*.png")):

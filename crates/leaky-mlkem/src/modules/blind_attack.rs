@@ -105,7 +105,7 @@ fn encode_negacyclic_block_probe(
 
 /// Stage 1: Blind collector interacts ONLY via `device.decapsulate_leaky_timed(&ct)`.
 /// Uses zero knowledge of `sk`. Runs multi-scale `Compress_1(v_0 - (s^T u)_0)` sweeps.
-fn collect_block_traces_blind(
+pub fn collect_block_traces_blind(
     device: &VictimDevice,
     block_idx: usize,
     block_start: usize,
@@ -365,6 +365,16 @@ fn check_consensus(cand: &[i64], a_hints: &[Vec<i64>], y_hints: &[i64], tol: i64
     }
     hits as f64 / a_hints.len() as f64
 }
+fn mod_inv(a: i64, m: i64) -> i64 {
+    let (mut old_r, mut r) = (a.rem_euclid(m), m);
+    let (mut old_s, mut s) = (1i64, 0i64);
+    while r != 0 {
+        let q = old_r / r;
+        let tmp = r; r = old_r - q * r; old_r = tmp;
+        let tmp = s; s = old_s - q * s; old_s = tmp;
+    }
+    old_s.rem_euclid(m)
+}
 
 fn solve_block_ransac_dbdd(traces: &BlockTraces, eta_max: i64, seed: u64) -> (Option<Vec<i64>>, f64) {
     let m = traces.a_vectors.len();
@@ -438,16 +448,15 @@ pub fn recover_secret_from_traces(
     let mean_cons = total_cons / (traces_all.len().max(1) as f64);
     (recovered, mean_cons)
 }
-
-/// Orchestrates Blind Collection -> Blind Recovery -> Post-Attack Evaluation.
-pub fn run_blind_attack(device: &VictimDevice, seed: u64) -> AttackResult {
+/// run_blind_attack with configurable hints_per_block.
+pub fn run_blind_attack_with_hints(device: &VictimDevice, seed: u64, hints_per_block: usize) -> AttackResult {
     let t0 = std::time::Instant::now();
     let params = device.params();
     let k = params.k;
     let dim = k * N;
     let num_blocks = (dim + BLOCK_SIZE - 1) / BLOCK_SIZE;
 
-    // Warm up victim enclave instruction/cache paths slightly
+    // Warm up
     let dummy_ct = vec![0u8; params.ct_bytes()];
     for _ in 0..32 {
         let _ = device.decapsulate_leaky_timed(&dummy_ct);
@@ -460,9 +469,9 @@ pub fn run_blind_attack(device: &VictimDevice, seed: u64) -> AttackResult {
         let start = blk * BLOCK_SIZE;
         let bdim = (dim - start).min(BLOCK_SIZE);
         let (mut bt, mut probes) =
-            collect_block_traces_blind(device, blk, start, bdim, HINTS_PER_BLOCK, seed);
+            collect_block_traces_blind(device, blk, start, bdim, hints_per_block, seed);
 
-        // Adaptive blind retry (up to 2 rounds) ONLY if solver consensus < 0.60 (zero secret access)
+        // Adaptive blind retry (up to 2 rounds) ONLY if solver consensus < 0.54 (zero secret access)
         for retry_idx in 0..2u64 {
             let (_, cons_cur) = solve_block_ransac_dbdd(&bt, params.eta1 as i64, seed);
             if cons_cur >= 0.54 {
@@ -488,10 +497,7 @@ pub fn run_blind_attack(device: &VictimDevice, seed: u64) -> AttackResult {
         }
     }
 
-    // Solve completely separated from `VictimDevice`
     let (recovered_s, mean_consensus) = recover_secret_from_traces(&all_traces, params, seed);
-
-    // Stage 3: Verify blind recovery via sealed enclave boolean+count verifier
     let (exact_recovery, recovered_coeffs) = device.evaluate_recovery(&recovered_s);
     let accuracy = (recovered_coeffs as f64) / (dim as f64);
 
@@ -508,6 +514,248 @@ pub fn run_blind_attack(device: &VictimDevice, seed: u64) -> AttackResult {
         mean_consensus,
     }
 }
+
+/// Stage 1.5: collector-only, returns full-key block traces without running solver.
+pub fn collect_traces_for_ablation(
+    device: &VictimDevice,
+    seed: u64,
+    hints_per_block: usize,
+) -> Vec<BlockTraces> {
+    let params = device.params();
+    let dim = params.k * N;
+    let num_blocks = (dim + BLOCK_SIZE - 1) / BLOCK_SIZE;
+    let mut all_traces = Vec::with_capacity(num_blocks);
+    for blk in 0..num_blocks {
+        let start = blk * BLOCK_SIZE;
+        let bdim = (dim - start).min(BLOCK_SIZE);
+        let (bt, _) = collect_block_traces_blind(
+            device,
+            blk,
+            start,
+            bdim,
+            hints_per_block,
+            seed.wrapping_add(blk as u64),
+        );
+        all_traces.push(bt);
+    }
+    all_traces
+}
+
+/// Ablation solver dispatcher.
+pub fn solve_block_ablation(
+    traces: &BlockTraces,
+    eta_max: i64,
+    method: &str,
+    seed: u64,
+) -> (Option<Vec<i64>>, f64) {
+    match method {
+        "single_lll" => {
+            // Single-shot Kannan-DBDD with LLL (no RANSAC) over ALL m hints
+            solve_kannan_dbdd(&traces.a_vectors, &traces.y_hints, traces.block_dim, eta_max, false)
+                .map(|cand| (Some(cand), 1.0))
+                .unwrap_or((None, 0.0))
+        },
+        "single_bkz14" => {
+            // Single-shot Kannan-DBDD with BKZ-14 (no RANSAC) over ALL m hints
+            let m = traces.a_vectors.len();
+            if m == 0 { return (None, 0.0); }
+            let basis = build_kannan_basis(&traces.a_vectors, &traces.y_hints, traces.block_dim);
+            let reduced = bkz_reduce(&basis, 14, 1);
+            let n = traces.block_dim;
+            for row in &reduced {
+                if row.len() == m + n + 1 && row[m + n].abs() == 1 {
+                    let sgn = -row[m + n];
+                    let cand: Vec<i64> = (0..n).map(|j| sgn * row[m + j]).collect();
+                    if cand.iter().all(|&c| c.abs() <= eta_max) {
+                        return (Some(cand), 1.0);
+                    }
+                }
+            }
+            (None, 0.0)
+        },
+        "least_squares_l2" => {
+            // Real L2 least-squares pseudoinverse (no modular arithmetic)
+            let m = traces.a_vectors.len();
+            let n = traces.block_dim;
+            if m == 0 || n == 0 { return (None, 0.0); }
+            // Build A^T A + 1e-6 I and A^T y
+            let mut ata = vec![vec![0.0f64; n]; n];
+            let mut aty = vec![0.0f64; n];
+            for i in 0..m {
+                for j in 0..n {
+                    let aij = traces.a_vectors[i][j] as f64;
+                    aty[j] += aij * (traces.y_hints[i] as f64);
+                    for k in 0..n {
+                        ata[j][k] += aij * (traces.a_vectors[i][k] as f64);
+                    }
+                }
+            }
+            for j in 0..n { ata[j][j] += 1e-6; }
+            // Gaussian elimination
+            let mut aug = vec![vec![0.0f64; n + 1]; n];
+            for i in 0..n {
+                for j in 0..n { aug[i][j] = ata[i][j]; }
+                aug[i][n] = aty[i];
+            }
+            for col in 0..n {
+                let mut best = col;
+                for row in col + 1..n { if aug[row][col].abs() > aug[best][col].abs() { best = row; } }
+                if aug[best][col].abs() < 1e-12 { return (None, 0.0); }
+                aug.swap(col, best);
+                let pivot = aug[col][col];
+                for j in col..=n { aug[col][j] /= pivot; }
+                for row in 0..n {
+                    if row != col {
+                        let factor = aug[row][col];
+                        for j in col..=n { aug[row][j] -= factor * aug[col][j]; }
+                    }
+                }
+            }
+            let cand: Vec<i64> = (0..n).map(|i| {
+                let val = aug[i][n].round() as i64;
+                val.clamp(-eta_max, eta_max)
+            }).collect();
+            let cons = check_consensus(&cand, &traces.a_vectors, &traces.y_hints, 10);
+            (Some(cand), cons)
+        },
+        "standard_ransac_linalg" => {
+            // RANSAC over 80 random subsets solving exact linear system mod 3329
+            let m = traces.a_vectors.len();
+            let n = traces.block_dim;
+            let subset_m = BLOCK_SIZE.min(m);
+            let tol = 10i64;
+            let mut rng = StdRng::seed_from_u64(seed ^ 0xABCD);
+            let mut indices: Vec<usize> = (0..m).collect();
+            let mut best_cand: Option<Vec<i64>> = None;
+            let mut best_cons = 0.0f64;
+            for _trial in 0..RANSAC_TRIALS {
+                for i in (1..m).rev() { let j = rng.gen_range(0..=i); indices.swap(i, j); }
+                if subset_m < n { continue; }
+                let mut mat = vec![vec![0i64; n + 1]; n];
+                for i in 0..n {
+                    let idx = indices[i];
+                    for j in 0..n { mat[i][j] = traces.a_vectors[idx][j].rem_euclid(Q); }
+                    mat[i][n] = traces.y_hints[idx].rem_euclid(Q);
+                }
+                // Gaussian elimination mod Q=3329
+                let mut singular = false;
+                for col in 0..n {
+                    let mut pivot_row = None;
+                    for row in col..n {
+                        if mat[row][col].rem_euclid(Q) != 0 {
+                            pivot_row = Some(row);
+                            break;
+                        }
+                    }
+                    let Some(p_row) = pivot_row else {
+                        singular = true;
+                        break;
+                    };
+                    mat.swap(col, p_row);
+                    let inv = mod_inv(mat[col][col].rem_euclid(Q), Q);
+                    for j in col..=n { mat[col][j] = (mat[col][j] * inv).rem_euclid(Q); }
+                    for row in 0..n {
+                        if row != col && mat[row][col] != 0 {
+                            let factor = mat[row][col];
+                            for j in col..=n { mat[row][j] = (mat[row][j] - factor * mat[col][j]).rem_euclid(Q); }
+                        }
+                    }
+                }
+                if singular { continue; }
+                // Check if solved
+                let cand: Vec<i64> = (0..n).map(|i| {
+                    let raw = (mat[i][n] % Q + Q) % Q;
+                    if raw > Q / 2 { raw - Q } else { raw }
+                }).collect();
+                if cand.iter().any(|&c| c.abs() > eta_max) { continue; }
+                let cons = check_consensus(&cand, &traces.a_vectors, &traces.y_hints, tol);
+                if cons > best_cons {
+                    best_cons = cons;
+                    best_cand = Some(cand);
+                    if cons >= 0.56 { break; }
+                }
+            }
+            (best_cand, best_cons)
+        },
+        "block_ransac_lll" => {
+            solve_block_ransac_dbdd(traces, eta_max, seed)
+        },
+        "block_ransac_bkz8" => {
+            // Block-RANSAC Kannan-DBDD with BKZ-8
+            let m = traces.a_vectors.len();
+            let n = traces.block_dim;
+            let subset_m = SUBSET_M.min(m);
+            let tol = 10i64;
+            let mut rng = StdRng::seed_from_u64(seed ^ (traces.block_idx as u64).wrapping_mul(0x517cc1b727220a95));
+            let mut indices: Vec<usize> = (0..m).collect();
+            let mut best_cand: Option<Vec<i64>> = None;
+            let mut best_cons = 0.0f64;
+            for _trial in 0..RANSAC_TRIALS {
+                for i in (1..m).rev() { let j = rng.gen_range(0..=i); indices.swap(i, j); }
+                let sub_a: Vec<Vec<i64>> = indices[..subset_m].iter().map(|&idx| traces.a_vectors[idx].clone()).collect();
+                let sub_y: Vec<i64> = indices[..subset_m].iter().map(|&idx| traces.y_hints[idx]).collect();
+                let basis = build_kannan_basis(&sub_a, &sub_y, n);
+                let reduced = bkz_reduce(&basis, 8, 1);
+                for row in &reduced {
+                    if row.len() == subset_m + n + 1 && row[subset_m + n].abs() == 1 {
+                        let sgn = -row[subset_m + n];
+                        let cand: Vec<i64> = (0..n).map(|j| sgn * row[subset_m + j]).collect();
+                        if cand.iter().all(|&c| c.abs() <= eta_max) {
+                            let cons = check_consensus(&cand, &traces.a_vectors, &traces.y_hints, tol);
+                            if cons > best_cons {
+                                best_cons = cons;
+                                best_cand = Some(cand);
+                                if cons >= 0.56 { return (best_cand, best_cons); }
+                            }
+                        }
+                    }
+                }
+            }
+            (best_cand, best_cons)
+        },
+        _ => (None, 0.0),
+    }
+}
+
+/// Run ablation solver on all traces.
+pub fn recover_secret_with_method(
+    traces_all: &[BlockTraces],
+    params: &MlKemParams,
+    method: &str,
+    seed: u64,
+) -> (Vec<i64>, f64) {
+    let dim = params.k * N;
+    let eta_max = params.eta1 as i64;
+
+    let block_results: Vec<(usize, Option<Vec<i64>>, f64)> = traces_all
+        .iter()
+        .map(|bt| {
+            let (cand, cons) = solve_block_ablation(bt, eta_max, method, seed.wrapping_add(bt.block_idx as u64));
+            (bt.block_start, cand, cons)
+        })
+        .collect();
+
+    let mut recovered = vec![0i64; dim];
+    let mut total_cons = 0.0f64;
+    for (start, cand_opt, cons) in block_results {
+        total_cons += cons;
+        if let Some(cand) = cand_opt {
+            for (j, &val) in cand.iter().enumerate() {
+                if start + j < dim {
+                    recovered[start + j] = val;
+                }
+            }
+        }
+    }
+    let mean_cons = total_cons / (traces_all.len().max(1) as f64);
+    (recovered, mean_cons)
+}
+
+/// Orchestrates Blind Collection -> Blind Recovery -> Post-Attack Evaluation.
+pub fn run_blind_attack(device: &VictimDevice, seed: u64) -> AttackResult {
+    run_blind_attack_with_hints(device, seed, HINTS_PER_BLOCK)
+}
+
 
 #[cfg(test)]
 mod tests {

@@ -238,13 +238,15 @@ fn hash_g(data: &[u8]) -> ([u8; 32], [u8; 32]) {
     (first, second)
 }
 
+/// FIPS 203 J(z || ct) = SHAKE256(z || ct, 256 bits / 32 bytes).
 #[inline]
 fn hash_j(z: &[u8], ct: &[u8]) -> [u8; 32] {
-    let mut hasher = Sha3_256::new();
-    Digest::update(&mut hasher, b"MLKEM-J");
-    Digest::update(&mut hasher, z);
-    Digest::update(&mut hasher, ct);
-    hasher.finalize().into()
+    let mut hasher = Shake256::default();
+    XofUpdate::update(&mut hasher, z);
+    XofUpdate::update(&mut hasher, ct);
+    let mut out = [0u8; 32];
+    hasher.finalize_xof().read(&mut out);
+    out
 }
 
 #[inline]
@@ -352,15 +354,12 @@ pub struct MlKemKeyPair {
     pub private_key: Vec<u8>,
 }
 
-pub fn mlkem_keygen(params: &MlKemParams, seed: u64) -> MlKemKeyPair {
-    let mut rng = StdRng::seed_from_u64(seed);
-    let mut d = [0u8; 32];
-    let mut z = [0u8; 32];
-    rng.fill_bytes(&mut d);
-    rng.fill_bytes(&mut z);
-
+/// Deterministic FIPS 203 KeyGen from explicit (d, z) 32-byte seeds.
+/// d: random seed for generating (rho, sigma)
+/// z: random seed for implicit rejection
+pub fn mlkem_keygen_derand(params: &MlKemParams, d: &[u8; 32], z: &[u8; 32]) -> MlKemKeyPair {
     let mut g_in = [0u8; 33];
-    g_in[..32].copy_from_slice(&d);
+    g_in[..32].copy_from_slice(d);
     g_in[32] = params.k as u8;
     let (rho, sigma) = hash_g(&g_in);
 
@@ -407,9 +406,20 @@ pub fn mlkem_keygen(params: &MlKemParams, seed: u64) -> MlKemKeyPair {
     }
     sk.extend_from_slice(&pk);
     sk.extend_from_slice(&h);
-    sk.extend_from_slice(&z);
+    sk.extend_from_slice(z);
 
     MlKemKeyPair { public_key: pk, private_key: sk }
+}
+
+/// FIPS 203 KeyGen from a u64 seed (backward-compatible wrapper).
+/// Derives (d, z) as PRG(seed) then calls mlkem_keygen_derand.
+pub fn mlkem_keygen(params: &MlKemParams, seed: u64) -> MlKemKeyPair {
+    let mut rng = StdRng::seed_from_u64(seed);
+    let mut d = [0u8; 32];
+    let mut z = [0u8; 32];
+    rng.fill_bytes(&mut d);
+    rng.fill_bytes(&mut z);
+    mlkem_keygen_derand(params, &d, &z)
 }
 
 #[inline]
@@ -486,22 +496,24 @@ pub fn kpke_encrypt(params: &MlKemParams, pk: &[u8], m: &[u8; 32], coins: &[u8; 
     ct
 }
 
+/// Deterministic FIPS 203 Encap from explicit message m.
+pub fn mlkem_encap_derand(params: &MlKemParams, pk: &[u8], m: &[u8; 32]) -> (Vec<u8>, [u8; 32]) {
+    let h = hash_h(pk);
+    let mut g_in = [0u8; 64];
+    g_in[..32].copy_from_slice(m);
+    g_in[32..].copy_from_slice(&h);
+    let (k_shared, coins) = hash_g(&g_in);
+
+    let ct = kpke_encrypt(params, pk, m, &coins);
+    (ct, k_shared)
+}
+
 pub fn mlkem_encap(params: &MlKemParams, pk: &[u8], seed: u64) -> (Vec<u8>, [u8; 32]) {
     let mut rng = StdRng::seed_from_u64(seed);
     let mut m = [0u8; 32];
     rng.fill_bytes(&mut m);
-
-    let h = hash_h(pk);
-    let mut g_in = [0u8; 64];
-    g_in[..32].copy_from_slice(&m);
-    g_in[32..].copy_from_slice(&h);
-    let (k_shared, coins) = hash_g(&g_in);
-
-    let ct = kpke_encrypt(params, pk, &m, &coins);
-    (ct, k_shared)
-}
-
-#[inline(always)]
+    mlkem_encap_derand(params, pk, &m)
+}#[inline(always)]
 fn unpack_sk_stack<'a>(
     params: &MlKemParams,
     sk: &'a [u8],
@@ -719,5 +731,35 @@ mod tests {
             let signed = if c > Q / 2 { c - Q } else { c };
             assert!((-3..=3).contains(&signed), "CBD(3) out of range: {signed}");
         }
+    }
+
+    #[test]
+    fn test_derand_keygen_deterministic() {
+        let d = &[0xABu8; 32];
+        let z = &[0xCDu8; 32];
+        let kp1 = mlkem_keygen_derand(&ML_KEM_768, d, z);
+        let kp2 = mlkem_keygen_derand(&ML_KEM_768, d, z);
+        assert_eq!(kp1.public_key, kp2.public_key);
+        assert_eq!(kp1.private_key, kp2.private_key);
+        // Different (d,z) should give different keys
+        let d3 = &[0xFFu8; 32];
+        let kp3 = mlkem_keygen_derand(&ML_KEM_768, d3, z);
+        assert_ne!(kp1.public_key, kp3.public_key);
+    }
+
+    #[test]
+    fn test_derand_encap_deterministic() {
+        let d = &[0xABu8; 32];
+        let z = &[0xCDu8; 32];
+        let kp = mlkem_keygen_derand(&ML_KEM_768, d, z);
+        let m = &[0x42u8; 32];
+        let (ct1, ss1) = mlkem_encap_derand(&ML_KEM_768, &kp.public_key, m);
+        let (ct2, ss2) = mlkem_encap_derand(&ML_KEM_768, &kp.public_key, m);
+        assert_eq!(ct1, ct2);
+        assert_eq!(ss1, ss2);
+        // Different m gives different ciphertext
+        let m3 = &[0xFFu8; 32];
+        let (ct3, _) = mlkem_encap_derand(&ML_KEM_768, &kp.public_key, m3);
+        assert_ne!(ct1, ct3);
     }
 }

@@ -350,8 +350,8 @@ def make_nonorthogonal_challenge_lattice(dim: int = 6, seed: int = 2026):
     return [list(r) for r in LLL_TRAP_B6]
 
 
-def run_hybrid_rust_bkz(basis, beta: int, oracle_fn):
-    new_basis, stats = lattice_rs.hybrid_bkz_step_with_oracle(basis, beta, oracle_fn, 1)
+def run_hybrid_rust_bkz(basis, beta: int, oracle_fn, max_windows: int = 1):
+    new_basis, stats = lattice_rs.hybrid_bkz_step_with_oracle(basis, beta, oracle_fn, max_windows)
     return new_basis, {
         "windows_run": int(stats["windows_run"]),
         "accepted_updates": int(stats["accepted_updates"]),
@@ -444,6 +444,88 @@ def main():
             "coupler_audit": audit6,
             "grover_baseline": grover,
         }
+
+        # Multi-window closed-loop comparison on dim=8, beta=4 challenge lattice
+        print("\n  [Multi-Window Closed-Loop Comparison (dim=8, beta=4, max_windows=0)]")
+        basis_mw = make_nonorthogonal_challenge_lattice(dim=8, seed=2027)
+        gso_mw = lattice_rs.gso_metrics_py(basis_mw)
+        G_mw = [[0.0] * 4 for _ in range(4)]
+        mu_mw, norms_mw = gso_mw["mu"], gso_mw["norms_sq"]
+        for a in range(4):
+            for b in range(a, 4):
+                s = 0.0
+                for t in range(a + 1):
+                    ma = 1.0 if t == a else mu_mw[a][t]
+                    mb = 1.0 if t == b else mu_mw[b][t]
+                    s += ma * mb * norms_mw[t]
+                G_mw[a][b] = G_mw[b][a] = s
+
+        init_b0 = gso_mw["b0_norm"]
+        mw_comparison = {"initial_b0_norm": float(init_b0)}
+
+        # (1) Classical LLL baseline (no oracle updates)
+        bas_lll = [list(r) for r in basis_mw]
+        _, stats_lll = lattice_rs.hybrid_bkz_step_with_oracle(bas_lll, 4, lambda *a: [0]*4, 0)
+        mw_comparison["classical_lll_only"] = float(stats_lll["final_b0_norm"])
+        print(f"    LLL-only: ||b*_0|| = {stats_lll['initial_b0_norm']:.4f} -> {stats_lll['final_b0_norm']:.4f}")
+
+        # (2) Random ternary sampling (1024 shots/window, max_windows=0 runs all 5 windows)
+        def random_ternary_oracle(pyb, pyg, pyn, k):
+            rng = np.random.default_rng(2027 + k)
+            x = list(rng.integers(-1, 2, size=len(pyg)).astype(int))
+            if all(v == 0 for v in x):
+                x[0] = 1
+            return x
+        bas_rnd = [list(r) for r in basis_mw]
+        _, stats_rnd = lattice_rs.hybrid_bkz_step_with_oracle(bas_rnd, 4, random_ternary_oracle, 0)
+        mw_comparison["random_ternary_sampling"] = {
+            "final_b0_norm": float(stats_rnd["final_b0_norm"]),
+            "windows_run": int(stats_rnd["windows_run"]),
+            "accepted_updates": int(stats_rnd["accepted_updates"]),
+        }
+        print(f"    Random ternary: ||b*_0|| = {stats_rnd['initial_b0_norm']:.4f} -> {stats_rnd['final_b0_norm']:.4f} "
+              f"(windows={stats_rnd['windows_run']}, accepted={stats_rnd['accepted_updates']})")
+
+        # (3) QAOA Statevector closed-loop (dynamic per-window optimization, 1024 shots, max_windows=0)
+        def qaoa_statevector_oracle(pyb, pyg, pyn, k):
+            g_beta = len(pyg)
+            qc_cur, _, _, _ = optimize_qaoa(pyg, g_beta, p=2, seed=42 + k)
+            c = Statevector(qc_cur.remove_final_measurements(inplace=False)).sample_counts(1024)
+            d = extract_best_from_counts(pyg, g_beta, c)
+            return d["best_x"] or [0] * g_beta
+        bas_qaoa = [list(r) for r in basis_mw]
+        _, stats_qaoa = lattice_rs.hybrid_bkz_step_with_oracle(bas_qaoa, 4, qaoa_statevector_oracle, 0)
+        mw_comparison["qaoa_statevector_closed_loop"] = {
+            "final_b0_norm": float(stats_qaoa["final_b0_norm"]),
+            "windows_run": int(stats_qaoa["windows_run"]),
+            "accepted_updates": int(stats_qaoa["accepted_updates"]),
+            "oracle_calls": int(stats_qaoa["windows_run"]) * 1024,
+        }
+        print(f"    QAOA Statevector: ||b*_0|| = {stats_qaoa['initial_b0_norm']:.4f} -> {stats_qaoa['final_b0_norm']:.4f} "
+              f"(windows={stats_qaoa['windows_run']}, accepted={stats_qaoa['accepted_updates']})")
+
+        # (4) Classical exact enumeration beta=4
+        def exact_enum_oracle(pyb, pyg, pyn, k):
+            g_beta = len(pyg)
+            bx, _ = brute_force_ternary_svp(pyg, g_beta)
+            return bx or [0] * g_beta
+        bas_enum = [list(r) for r in basis_mw]
+        _, stats_enum = lattice_rs.hybrid_bkz_step_with_oracle(bas_enum, 4, exact_enum_oracle, 0)
+        mw_comparison["classical_exact_enum_beta4"] = {
+            "final_b0_norm": float(stats_enum["final_b0_norm"]),
+            "windows_run": int(stats_enum["windows_run"]),
+            "accepted_updates": int(stats_enum["accepted_updates"]),
+        }
+        print(f"    Exact enum beta=4: ||b*_0|| = {stats_enum['initial_b0_norm']:.4f} -> {stats_enum['final_b0_norm']:.4f} "
+              f"(windows={stats_enum['windows_run']}, accepted={stats_enum['accepted_updates']})")
+
+        mw_comparison["norm_drop_ratio_lll"] = round(float(init_b0) / max(float(mw_comparison["classical_lll_only"]), 1e-12), 4)
+        mw_comparison["norm_drop_ratio_random"] = round(float(init_b0) / max(float(mw_comparison["random_ternary_sampling"]["final_b0_norm"]), 1e-12), 4)
+        mw_comparison["norm_drop_ratio_qaoa"] = round(float(init_b0) / max(float(mw_comparison["qaoa_statevector_closed_loop"]["final_b0_norm"]), 1e-12), 4)
+        mw_comparison["norm_drop_ratio_exact_enum"] = round(float(init_b0) / max(float(mw_comparison["classical_exact_enum_beta4"]["final_b0_norm"]), 1e-12), 4)
+
+        sim_out["multi_window_closed_loop_comparison"] = mw_comparison
+
         with open(RESULT_DIR / "part2_quantum_svp_sim.json", "w") as f:
             json.dump(sim_out, f, indent=2)
         print(f"Saved {RESULT_DIR / 'part2_quantum_svp_sim.json'}")
@@ -491,8 +573,8 @@ def main():
         _, hyb4_qpu = run_hybrid_rust_bkz(basis_b4, 4, lambda _b, _g, _n, _k: dec4_qpu["best_x"] or [0] * 4)
         _, hyb6_qpu = run_hybrid_rust_bkz(basis_b6, 6, lambda _b, _g, _n, _k: dec6_qpu["best_x"] or [0] * 6)
 
-        print(f"  [LIVE QPU beta=4] best_x={dec4_qpu['best_x']} proj_norm^2={dec4_qpu['best_norm_sq']:.3f} -> Rust BKZ ||b*_0||: {hyb4_qpu['initial_b0_norm']:.4f} -> {hyb4_qpu['final_b0_norm']:.4f} (accepted={hyb4_qpu['accepted_updates']})")
-        print(f"  [LIVE QPU beta=6] best_x={dec6_qpu['best_x']} proj_norm^2={dec6_qpu['best_norm_sq']:.3f} -> Rust BKZ ||b*_0||: {hyb6_qpu['initial_b0_norm']:.4f} -> {hyb6_qpu['final_b0_norm']:.4f} (accepted={hyb6_qpu['accepted_updates']})")
+        print(f"  [Live QPU-assisted Rust BKZ block-update PoC (max_windows=1) beta=4] best_x={dec4_qpu['best_x']} proj_norm^2={dec4_qpu['best_norm_sq']:.3f} -> Rust BKZ ||b*_0||: {hyb4_qpu['initial_b0_norm']:.4f} -> {hyb4_qpu['final_b0_norm']:.4f} (accepted={hyb4_qpu['accepted_updates']})")
+        print(f"  [Live QPU-assisted Rust BKZ block-update PoC (max_windows=1) beta=6] best_x={dec6_qpu['best_x']} proj_norm^2={dec6_qpu['best_norm_sq']:.3f} -> Rust BKZ ||b*_0||: {hyb6_qpu['initial_b0_norm']:.4f} -> {hyb6_qpu['final_b0_norm']:.4f} (accepted={hyb6_qpu['accepted_updates']})")
 
         qpu_out = {
             "backend": backend.name,

@@ -1,0 +1,863 @@
+{
+  "synthetic_ablations": {
+    "config": {
+      "block_dim": 10,
+      "eta_max": 3,
+      "m_hints": 18,
+      "sigma_jitter": 4.0,
+      "trials_per_point": 12
+    },
+    "outlier_sweep_burst_gaussian": {
+      "least_squares_l2": {
+        "0%": {
+          "outlier_rate": 0.0,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.1583,
+          "mean_elapsed_ms": 0.008
+        },
+        "5%": {
+          "outlier_rate": 0.05,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.1667,
+          "mean_elapsed_ms": 0.007
+        },
+        "10%": {
+          "outlier_rate": 0.1,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.15,
+          "mean_elapsed_ms": 0.007
+        },
+        "20%": {
+          "outlier_rate": 0.2,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.1667,
+          "mean_elapsed_ms": 0.008
+        },
+        "30%": {
+          "outlier_rate": 0.3,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.1833,
+          "mean_elapsed_ms": 0.009
+        },
+        "40%": {
+          "outlier_rate": 0.4,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.1583,
+          "mean_elapsed_ms": 0.008
+        }
+      },
+      "single_lll": {
+        "0%": {
+          "outlier_rate": 0.0,
+          "trials": 12,
+          "exact_count": 12,
+          "exact_rate": 1.0,
+          "wilson_ci95": [
+            0.7575,
+            1.0
+          ],
+          "mean_coeff_acc": 1.0,
+          "mean_elapsed_ms": 28.92
+        },
+        "5%": {
+          "outlier_rate": 0.05,
+          "trials": 12,
+          "exact_count": 5,
+          "exact_rate": 0.4167,
+          "wilson_ci95": [
+            0.1933,
+            0.6805
+          ],
+          "mean_coeff_acc": 0.4167,
+          "mean_elapsed_ms": 30.889
+        },
+        "10%": {
+          "outlier_rate": 0.1,
+          "trials": 12,
+          "exact_count": 2,
+          "exact_rate": 0.1667,
+          "wilson_ci95": [
+            0.047,
+            0.448
+          ],
+          "mean_coeff_acc": 0.1667,
+          "mean_elapsed_ms": 31.257
+        },
+        "20%": {
+          "outlier_rate": 0.2,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0,
+          "mean_elapsed_ms": 34.581
+        },
+        "30%": {
+          "outlier_rate": 0.3,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0,
+          "mean_elapsed_ms": 36.724
+        },
+        "40%": {
+          "outlier_rate": 0.4,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0,
+          "mean_elapsed_ms": 29.541
+        }
+      },
+      "single_bkz14": {
+        "0%": {
+          "outlier_rate": 0.0,
+          "trials": 12,
+          "exact_count": 12,
+          "exact_rate": 1.0,
+          "wilson_ci95": [
+            0.7575,
+            1.0
+          ],
+          "mean_coeff_acc": 1.0,
+          "mean_elapsed_ms": 45.663
+        },
+        "5%": {
+          "outlier_rate": 0.05,
+          "trials": 12,
+          "exact_count": 5,
+          "exact_rate": 0.4167,
+          "wilson_ci95": [
+            0.1933,
+            0.6805
+          ],
+          "mean_coeff_acc": 0.4167,
+          "mean_elapsed_ms": 41.968
+        },
+        "10%": {
+          "outlier_rate": 0.1,
+          "trials": 12,
+          "exact_count": 2,
+          "exact_rate": 0.1667,
+          "wilson_ci95": [
+            0.047,
+            0.448
+          ],
+          "mean_coeff_acc": 0.1667,
+          "mean_elapsed_ms": 42.584
+        },
+        "20%": {
+          "outlier_rate": 0.2,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0,
+          "mean_elapsed_ms": 46.037
+        },
+        "30%": {
+          "outlier_rate": 0.3,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0,
+          "mean_elapsed_ms": 46.309
+        },
+        "40%": {
+          "outlier_rate": 0.4,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0,
+          "mean_elapsed_ms": 43.047
+        }
+      },
+      "standard_ransac_linalg": {
+        "0%": {
+          "outlier_rate": 0.0,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0,
+          "mean_elapsed_ms": 0.531
+        },
+        "5%": {
+          "outlier_rate": 0.05,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0,
+          "mean_elapsed_ms": 0.297
+        },
+        "10%": {
+          "outlier_rate": 0.1,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0,
+          "mean_elapsed_ms": 0.282
+        },
+        "20%": {
+          "outlier_rate": 0.2,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0,
+          "mean_elapsed_ms": 0.291
+        },
+        "30%": {
+          "outlier_rate": 0.3,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0,
+          "mean_elapsed_ms": 0.308
+        },
+        "40%": {
+          "outlier_rate": 0.4,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0,
+          "mean_elapsed_ms": 0.295
+        }
+      },
+      "block_ransac_lll": {
+        "0%": {
+          "outlier_rate": 0.0,
+          "trials": 12,
+          "exact_count": 12,
+          "exact_rate": 1.0,
+          "wilson_ci95": [
+            0.7575,
+            1.0
+          ],
+          "mean_coeff_acc": 1.0,
+          "mean_elapsed_ms": 14.452
+        },
+        "5%": {
+          "outlier_rate": 0.05,
+          "trials": 12,
+          "exact_count": 12,
+          "exact_rate": 1.0,
+          "wilson_ci95": [
+            0.7575,
+            1.0
+          ],
+          "mean_coeff_acc": 1.0,
+          "mean_elapsed_ms": 49.316
+        },
+        "10%": {
+          "outlier_rate": 0.1,
+          "trials": 12,
+          "exact_count": 11,
+          "exact_rate": 0.9167,
+          "wilson_ci95": [
+            0.6461,
+            0.9851
+          ],
+          "mean_coeff_acc": 0.9167,
+          "mean_elapsed_ms": 222.151
+        },
+        "20%": {
+          "outlier_rate": 0.2,
+          "trials": 12,
+          "exact_count": 4,
+          "exact_rate": 0.3333,
+          "wilson_ci95": [
+            0.1381,
+            0.6094
+          ],
+          "mean_coeff_acc": 0.3333,
+          "mean_elapsed_ms": 782.862
+        },
+        "30%": {
+          "outlier_rate": 0.3,
+          "trials": 12,
+          "exact_count": 3,
+          "exact_rate": 0.25,
+          "wilson_ci95": [
+            0.0889,
+            0.5323
+          ],
+          "mean_coeff_acc": 0.25,
+          "mean_elapsed_ms": 866.158
+        },
+        "40%": {
+          "outlier_rate": 0.4,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0,
+          "mean_elapsed_ms": 1022.323
+        }
+      },
+      "block_ransac_bkz8": {
+        "0%": {
+          "outlier_rate": 0.0,
+          "trials": 12,
+          "exact_count": 12,
+          "exact_rate": 1.0,
+          "wilson_ci95": [
+            0.7575,
+            1.0
+          ],
+          "mean_coeff_acc": 1.0,
+          "mean_elapsed_ms": 16.129
+        },
+        "5%": {
+          "outlier_rate": 0.05,
+          "trials": 12,
+          "exact_count": 12,
+          "exact_rate": 1.0,
+          "wilson_ci95": [
+            0.7575,
+            1.0
+          ],
+          "mean_coeff_acc": 1.0,
+          "mean_elapsed_ms": 65.822
+        },
+        "10%": {
+          "outlier_rate": 0.1,
+          "trials": 12,
+          "exact_count": 11,
+          "exact_rate": 0.9167,
+          "wilson_ci95": [
+            0.6461,
+            0.9851
+          ],
+          "mean_coeff_acc": 0.9167,
+          "mean_elapsed_ms": 336.615
+        },
+        "20%": {
+          "outlier_rate": 0.2,
+          "trials": 12,
+          "exact_count": 4,
+          "exact_rate": 0.3333,
+          "wilson_ci95": [
+            0.1381,
+            0.6094
+          ],
+          "mean_coeff_acc": 0.3333,
+          "mean_elapsed_ms": 983.678
+        },
+        "30%": {
+          "outlier_rate": 0.3,
+          "trials": 12,
+          "exact_count": 3,
+          "exact_rate": 0.25,
+          "wilson_ci95": [
+            0.0889,
+            0.5323
+          ],
+          "mean_coeff_acc": 0.25,
+          "mean_elapsed_ms": 1064.304
+        },
+        "40%": {
+          "outlier_rate": 0.4,
+          "trials": 12,
+          "exact_count": 0,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0,
+          "mean_elapsed_ms": 1334.205
+        }
+      }
+    },
+    "noise_distribution_sweep_20pct_outliers": {
+      "burst_gaussian": {
+        "least_squares_l2": {
+          "exact_count": 0,
+          "trials": 12,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.2
+        },
+        "single_lll": {
+          "exact_count": 0,
+          "trials": 12,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0
+        },
+        "single_bkz14": {
+          "exact_count": 0,
+          "trials": 12,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0
+        },
+        "standard_ransac_linalg": {
+          "exact_count": 0,
+          "trials": 12,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0
+        },
+        "block_ransac_lll": {
+          "exact_count": 5,
+          "trials": 12,
+          "exact_rate": 0.4167,
+          "wilson_ci95": [
+            0.1933,
+            0.6805
+          ],
+          "mean_coeff_acc": 0.4167
+        },
+        "block_ransac_bkz8": {
+          "exact_count": 5,
+          "trials": 12,
+          "exact_rate": 0.4167,
+          "wilson_ci95": [
+            0.1933,
+            0.6805
+          ],
+          "mean_coeff_acc": 0.4167
+        }
+      },
+      "laplace_burst": {
+        "least_squares_l2": {
+          "exact_count": 0,
+          "trials": 12,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.1333
+        },
+        "single_lll": {
+          "exact_count": 0,
+          "trials": 12,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0
+        },
+        "single_bkz14": {
+          "exact_count": 0,
+          "trials": 12,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0
+        },
+        "standard_ransac_linalg": {
+          "exact_count": 0,
+          "trials": 12,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0
+        },
+        "block_ransac_lll": {
+          "exact_count": 8,
+          "trials": 12,
+          "exact_rate": 0.6667,
+          "wilson_ci95": [
+            0.3906,
+            0.8619
+          ],
+          "mean_coeff_acc": 0.6667
+        },
+        "block_ransac_bkz8": {
+          "exact_count": 8,
+          "trials": 12,
+          "exact_rate": 0.6667,
+          "wilson_ci95": [
+            0.3906,
+            0.8619
+          ],
+          "mean_coeff_acc": 0.6667
+        }
+      },
+      "uniform_jitter": {
+        "least_squares_l2": {
+          "exact_count": 0,
+          "trials": 12,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.1583
+        },
+        "single_lll": {
+          "exact_count": 2,
+          "trials": 12,
+          "exact_rate": 0.1667,
+          "wilson_ci95": [
+            0.047,
+            0.448
+          ],
+          "mean_coeff_acc": 0.1667
+        },
+        "single_bkz14": {
+          "exact_count": 2,
+          "trials": 12,
+          "exact_rate": 0.1667,
+          "wilson_ci95": [
+            0.047,
+            0.448
+          ],
+          "mean_coeff_acc": 0.1667
+        },
+        "standard_ransac_linalg": {
+          "exact_count": 0,
+          "trials": 12,
+          "exact_rate": 0.0,
+          "wilson_ci95": [
+            0.0,
+            0.2425
+          ],
+          "mean_coeff_acc": 0.0
+        },
+        "block_ransac_lll": {
+          "exact_count": 8,
+          "trials": 12,
+          "exact_rate": 0.6667,
+          "wilson_ci95": [
+            0.3906,
+            0.8619
+          ],
+          "mean_coeff_acc": 0.6667
+        },
+        "block_ransac_bkz8": {
+          "exact_count": 8,
+          "trials": 12,
+          "exact_rate": 0.6667,
+          "wilson_ci95": [
+            0.3906,
+            0.8619
+          ],
+          "mean_coeff_acc": 0.6667
+        }
+      }
+    }
+  },
+  "real_rdtsc_trace_ablation": {
+    "seeds": [
+      101,
+      202,
+      303
+    ],
+    "summary": {
+      "least_squares_l2": {
+        "exact_count": 0,
+        "num_keys": 3,
+        "exact_rate": 0.0,
+        "mean_coeff_accuracy": 0.3073,
+        "mean_consensus": 0.005,
+        "mean_solve_sec": 0.0004
+      },
+      "single_lll": {
+        "exact_count": 0,
+        "num_keys": 3,
+        "exact_rate": 0.0,
+        "mean_coeff_accuracy": 0.7552,
+        "mean_consensus": 0.641,
+        "mean_solve_sec": 1.6096
+      },
+      "single_bkz14": {
+        "exact_count": 0,
+        "num_keys": 3,
+        "exact_rate": 0.0,
+        "mean_coeff_accuracy": 0.7676,
+        "mean_consensus": 0.6603,
+        "mean_solve_sec": 2.2397
+      },
+      "standard_ransac_linalg": {
+        "exact_count": 0,
+        "num_keys": 3,
+        "exact_rate": 0.0,
+        "mean_coeff_accuracy": 0.3086,
+        "mean_consensus": 0.0,
+        "mean_solve_sec": 0.0155
+      },
+      "block_ransac_lll": {
+        "exact_count": 3,
+        "num_keys": 3,
+        "exact_rate": 1.0,
+        "mean_coeff_accuracy": 1.0,
+        "mean_consensus": 0.7642,
+        "mean_solve_sec": 5.2742
+      },
+      "block_ransac_bkz8": {
+        "exact_count": 3,
+        "num_keys": 3,
+        "exact_rate": 1.0,
+        "mean_coeff_accuracy": 1.0,
+        "mean_consensus": 0.7642,
+        "mean_solve_sec": 6.7561
+      }
+    },
+    "per_seed": [
+      {
+        "seed": 101,
+        "methods": {
+          "least_squares_l2": {
+            "accuracy": 0.32421875,
+            "exact_recovery": false,
+            "recovered_coeffs": 166,
+            "total_coeffs": 512,
+            "mean_consensus": 0.003205128205128205,
+            "elapsed_sec": 0.00035095
+          },
+          "single_lll": {
+            "accuracy": 0.724609375,
+            "exact_recovery": false,
+            "recovered_coeffs": 371,
+            "total_coeffs": 512,
+            "mean_consensus": 0.5769230769230769,
+            "elapsed_sec": 1.619870191
+          },
+          "single_bkz14": {
+            "accuracy": 0.767578125,
+            "exact_recovery": false,
+            "recovered_coeffs": 393,
+            "total_coeffs": 512,
+            "mean_consensus": 0.6346153846153846,
+            "elapsed_sec": 2.25397877
+          },
+          "standard_ransac_linalg": {
+            "accuracy": 0.326171875,
+            "exact_recovery": false,
+            "recovered_coeffs": 167,
+            "total_coeffs": 512,
+            "mean_consensus": 0.0,
+            "elapsed_sec": 0.01546814
+          },
+          "block_ransac_lll": {
+            "accuracy": 1.0,
+            "exact_recovery": true,
+            "recovered_coeffs": 512,
+            "total_coeffs": 512,
+            "mean_consensus": 0.7617521367521369,
+            "elapsed_sec": 5.700982671
+          },
+          "block_ransac_bkz8": {
+            "accuracy": 1.0,
+            "exact_recovery": true,
+            "recovered_coeffs": 512,
+            "total_coeffs": 512,
+            "mean_consensus": 0.7617521367521369,
+            "elapsed_sec": 7.393396636
+          }
+        }
+      },
+      {
+        "seed": 202,
+        "methods": {
+          "least_squares_l2": {
+            "accuracy": 0.28515625,
+            "exact_recovery": false,
+            "recovered_coeffs": 146,
+            "total_coeffs": 512,
+            "mean_consensus": 0.00747863247863248,
+            "elapsed_sec": 0.000359262
+          },
+          "single_lll": {
+            "accuracy": 0.787109375,
+            "exact_recovery": false,
+            "recovered_coeffs": 403,
+            "total_coeffs": 512,
+            "mean_consensus": 0.7115384615384616,
+            "elapsed_sec": 1.600589393
+          },
+          "single_bkz14": {
+            "accuracy": 0.76953125,
+            "exact_recovery": false,
+            "recovered_coeffs": 394,
+            "total_coeffs": 512,
+            "mean_consensus": 0.6923076923076923,
+            "elapsed_sec": 2.27667435
+          },
+          "standard_ransac_linalg": {
+            "accuracy": 0.298828125,
+            "exact_recovery": false,
+            "recovered_coeffs": 153,
+            "total_coeffs": 512,
+            "mean_consensus": 0.0,
+            "elapsed_sec": 0.016312524
+          },
+          "block_ransac_lll": {
+            "accuracy": 1.0,
+            "exact_recovery": true,
+            "recovered_coeffs": 512,
+            "total_coeffs": 512,
+            "mean_consensus": 0.7788461538461535,
+            "elapsed_sec": 4.440281609
+          },
+          "block_ransac_bkz8": {
+            "accuracy": 1.0,
+            "exact_recovery": true,
+            "recovered_coeffs": 512,
+            "total_coeffs": 512,
+            "mean_consensus": 0.7788461538461535,
+            "elapsed_sec": 5.553675795
+          }
+        }
+      },
+      {
+        "seed": 303,
+        "methods": {
+          "least_squares_l2": {
+            "accuracy": 0.3125,
+            "exact_recovery": false,
+            "recovered_coeffs": 160,
+            "total_coeffs": 512,
+            "mean_consensus": 0.004273504273504273,
+            "elapsed_sec": 0.000342395
+          },
+          "single_lll": {
+            "accuracy": 0.75390625,
+            "exact_recovery": false,
+            "recovered_coeffs": 386,
+            "total_coeffs": 512,
+            "mean_consensus": 0.6346153846153846,
+            "elapsed_sec": 1.608284878
+          },
+          "single_bkz14": {
+            "accuracy": 0.765625,
+            "exact_recovery": false,
+            "recovered_coeffs": 392,
+            "total_coeffs": 512,
+            "mean_consensus": 0.6538461538461539,
+            "elapsed_sec": 2.188382154
+          },
+          "standard_ransac_linalg": {
+            "accuracy": 0.30078125,
+            "exact_recovery": false,
+            "recovered_coeffs": 154,
+            "total_coeffs": 512,
+            "mean_consensus": 0.0,
+            "elapsed_sec": 0.0148369
+          },
+          "block_ransac_lll": {
+            "accuracy": 1.0,
+            "exact_recovery": true,
+            "recovered_coeffs": 512,
+            "total_coeffs": 512,
+            "mean_consensus": 0.7521367521367522,
+            "elapsed_sec": 5.681233836
+          },
+          "block_ransac_bkz8": {
+            "accuracy": 1.0,
+            "exact_recovery": true,
+            "recovered_coeffs": 512,
+            "total_coeffs": 512,
+            "mean_consensus": 0.7521367521367522,
+            "elapsed_sec": 7.321080077
+          }
+        }
+      }
+    ]
+  }
+}

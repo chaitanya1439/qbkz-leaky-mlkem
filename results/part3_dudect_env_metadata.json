@@ -1,0 +1,37 @@
+{
+  "dudect_interpretation_note": "No leakage detected under tested conditions (welch_t < 4.5 at 1,000,000 fixed-vs-random samples per class on the host environment below; statistical non-detection is not a formal constant-time machine-code proof).",
+  "fips_203_revision": "NIST FIPS 203 (Final, August 13, 2024)",
+  "compiler_toolchain": {
+    "rustc": "rustc 1.75.0 (82e1608df 2023-12-21) (built from a source tarball)",
+    "cargo": "cargo 1.75.0",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "python": "3.12.3"
+  },
+  "host_environment": {
+    "os": "Linux 6.8.0-155-generic x86_64",
+    "model_name": "Intel(R) Core(TM) i5-8300H CPU @ 2.30GHz",
+    "microcode": "0xfa",
+    "has_rdtsc": true,
+    "has_invariant_tsc": true,
+    "has_avx2": true,
+    "cpufreq_governor": "powersave",
+    "pkg_temp_c": 90.0
+  },
+  "binary_assembly_audit": {
+    "compiled_extension_path": "/media/callidus/1400f64a-f3a1-4a0a-9899-485a4408c3f2/pqc-lattice-suite/.venv/lib/python3.12/site-packages/leaky_mlkem/leaky_mlkem.cpython-312-x86_64-linux-gnu.so",
+    "ct_mlkem_decap_scan": {
+      "found": true,
+      "instruction_lines_scanned": 874,
+      "div_idiv_instructions": 0,
+      "cond_branch_instructions": 48
+    },
+    "mlkem_decap_leaky_scan": {
+      "found": true,
+      "instruction_lines_scanned": 861,
+      "div_idiv_instructions": 0,
+      "cond_branch_instructions": 47
+    },
+    "total_div_idiv_in_extension": 32,
+    "build_profile": "cargo --release (opt-level=3)"
+  }
+}

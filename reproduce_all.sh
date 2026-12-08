@@ -28,16 +28,16 @@ echo "=== [2/6] Building PyO3 Native Extensions into .venv ==="
 echo "=== [3/6] Part 1: Pure-Rust Lattice Benchmarks & fpylll Baseline Verification ==="
 .venv/bin/python benchmarks/part1_rust_vs_fpylll.py
 
-echo "=== [4/6] Part 2: Hybrid Quantum-BKZ SVP Oracle (IBM QPU or Noisy Sim) ==="
+echo "=== [4/6] Part 2: Hybrid Quantum-BKZ SVP Oracle (IBM QPU PoC or Dynamic Multi-Window Sim) ==="
 if [[ "$LIVE_QPU" -eq 1 ]]; then
-  echo "Running live IBM Quantum QPU execution (requires QISKIT_IBM_TOKEN / saved credentials)..."
-  .venv/bin/python python/quantum_svp_oracle.py
+  echo "Running live IBM Quantum QPU execution (requires IBM_QUANTUM_API_KEY / IBM_QUANTUM_CRN)..."
+  .venv/bin/python python/quantum_svp_oracle.py --live-qpu
 else
-  echo "Running Part 2 noisy simulator verification (pass --live-qpu to execute live IBM QPU job)..."
+  echo "Running Part 2 dynamic closed-loop simulator verification (pass --live-qpu for IBM QPU PoC)..."
   .venv/bin/python python/quantum_svp_oracle.py --sim-only
 fi
 
-echo "=== [5/6] Part 3: FIPS 203 ML-KEM Blind Timing Attack & Full-Decapsulation Dudect ==="
+echo "=== [5/6] Part 3: FIPS 203 ACVP KATs, Unmodified Third-Party C Audit & Blind Timing ==="
 .venv/bin/python - <<'PY'
 import json
 import leaky_mlkem
@@ -61,10 +61,23 @@ assert dud["leaky_decap"]["leak_detected"], "Expected leak on mlkem_decap_leaky"
 assert not dud["ct_decap"]["leak_detected"], f"Patched ct_mlkem_decap failed Dudect: {dud['ct_decap']}"
 PY
 
+.venv/bin/python benchmarks/part3_kat_and_env.py
+
+if [[ -f third_party/pqclean/crypto_kem/ml-kem-512/clean/kem.c ]]; then
+  mkdir -p third_party/build
+  if [[ ! -f third_party/build/libpqclean_mlkem512.so ]]; then
+    gcc -O2 -shared -fPIC -I third_party/pqclean/crypto_kem/ml-kem-512/clean -I third_party/pqclean/common \
+      third_party/pqclean/crypto_kem/ml-kem-512/clean/*.c third_party/pqclean/common/fips202.c \
+      third_party/build/pqclean_randombytes_shim.c -o third_party/build/libpqclean_mlkem512.so
+  fi
+fi
+
 if [[ "$FULL_PART3" -eq 1 ]]; then
-  echo "Running full 1,000,000-sample Dudect & multi-seed blind recovery suite..."
+  echo "Running full 1M Dudect, multi-seed suite, unmodified third-party audit, ablations & 30-key CI..."
   .venv/bin/python benchmarks/part3_fips203_dudect_1m.py
   .venv/bin/python benchmarks/part3_fips203_blind.py
+  .venv/bin/python benchmarks/part3_third_party_audit.py
+  .venv/bin/python benchmarks/part3_ablation_and_ci.py
 fi
 
 echo "=== [6/6] Part 4: Realistic qRAM & NIST MAXDEPTH Preliminary Modeling + Figures ==="

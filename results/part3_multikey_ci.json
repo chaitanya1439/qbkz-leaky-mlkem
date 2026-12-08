@@ -1,0 +1,380 @@
+{
+  "ml_kem_512_30key": {
+    "num_keys": 30,
+    "seeds": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009,
+      1010,
+      1011,
+      1012,
+      1013,
+      1014,
+      1015,
+      1016,
+      1017,
+      1018,
+      1019,
+      1020,
+      1021,
+      1022,
+      1023,
+      1024,
+      1025,
+      1026,
+      1027,
+      1028,
+      1029,
+      1030
+    ],
+    "exact_count": 28,
+    "exact_rate": 0.9333,
+    "wilson_ci95_exact_rate": [
+      0.7868,
+      0.9815
+    ],
+    "mean_coeff_accuracy": 0.999219,
+    "min_coeff_accuracy": 0.984375,
+    "mean_total_probes": 74074.0,
+    "runs": [
+      {
+        "seed": 1001,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 72842,
+        "mean_consensus": 0.8001,
+        "elapsed_sec": 13.86
+      },
+      {
+        "seed": 1002,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 72072,
+        "mean_consensus": 0.7885,
+        "elapsed_sec": 17.402
+      },
+      {
+        "seed": 1003,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 72842,
+        "mean_consensus": 0.8058,
+        "elapsed_sec": 13.323
+      },
+      {
+        "seed": 1004,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 75152,
+        "mean_consensus": 0.7777,
+        "elapsed_sec": 17.813
+      },
+      {
+        "seed": 1005,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 72842,
+        "mean_consensus": 0.8033,
+        "elapsed_sec": 13.326
+      },
+      {
+        "seed": 1006,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 75152,
+        "mean_consensus": 0.7643,
+        "elapsed_sec": 22.599
+      },
+      {
+        "seed": 1007,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 75922,
+        "mean_consensus": 0.7825,
+        "elapsed_sec": 19.399
+      },
+      {
+        "seed": 1008,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 73612,
+        "mean_consensus": 0.7512,
+        "elapsed_sec": 19.198
+      },
+      {
+        "seed": 1009,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 74382,
+        "mean_consensus": 0.7565,
+        "elapsed_sec": 28.979
+      },
+      {
+        "seed": 1010,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 72072,
+        "mean_consensus": 0.7564,
+        "elapsed_sec": 15.809
+      },
+      {
+        "seed": 1011,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 72842,
+        "mean_consensus": 0.7644,
+        "elapsed_sec": 22.029
+      },
+      {
+        "seed": 1012,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 75152,
+        "mean_consensus": 0.7652,
+        "elapsed_sec": 32.42
+      },
+      {
+        "seed": 1013,
+        "recovered_coeffs": 504,
+        "total_coeffs": 512,
+        "accuracy": 0.984375,
+        "exact_recovery": false,
+        "total_probes": 80542,
+        "mean_consensus": 0.7149,
+        "elapsed_sec": 39.64
+      },
+      {
+        "seed": 1014,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 72072,
+        "mean_consensus": 0.7863,
+        "elapsed_sec": 13.368
+      },
+      {
+        "seed": 1015,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 72072,
+        "mean_consensus": 0.8002,
+        "elapsed_sec": 16.639
+      },
+      {
+        "seed": 1016,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 76692,
+        "mean_consensus": 0.7653,
+        "elapsed_sec": 20.821
+      },
+      {
+        "seed": 1017,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 72072,
+        "mean_consensus": 0.7778,
+        "elapsed_sec": 19.693
+      },
+      {
+        "seed": 1018,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 72072,
+        "mean_consensus": 0.7821,
+        "elapsed_sec": 18.968
+      },
+      {
+        "seed": 1019,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 74382,
+        "mean_consensus": 0.7721,
+        "elapsed_sec": 17.11
+      },
+      {
+        "seed": 1020,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 72842,
+        "mean_consensus": 0.7759,
+        "elapsed_sec": 14.383
+      },
+      {
+        "seed": 1021,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 72842,
+        "mean_consensus": 0.784,
+        "elapsed_sec": 14.672
+      },
+      {
+        "seed": 1022,
+        "recovered_coeffs": 508,
+        "total_coeffs": 512,
+        "accuracy": 0.9921875,
+        "exact_recovery": false,
+        "total_probes": 78232,
+        "mean_consensus": 0.7364,
+        "elapsed_sec": 29.449
+      },
+      {
+        "seed": 1023,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 72842,
+        "mean_consensus": 0.7759,
+        "elapsed_sec": 17.337
+      },
+      {
+        "seed": 1024,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 73612,
+        "mean_consensus": 0.7684,
+        "elapsed_sec": 17.131
+      },
+      {
+        "seed": 1025,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 78232,
+        "mean_consensus": 0.7646,
+        "elapsed_sec": 29.569
+      },
+      {
+        "seed": 1026,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 72072,
+        "mean_consensus": 0.8098,
+        "elapsed_sec": 12.511
+      },
+      {
+        "seed": 1027,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 72842,
+        "mean_consensus": 0.7638,
+        "elapsed_sec": 16.149
+      },
+      {
+        "seed": 1028,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 74382,
+        "mean_consensus": 0.792,
+        "elapsed_sec": 18.504
+      },
+      {
+        "seed": 1029,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 73612,
+        "mean_consensus": 0.7792,
+        "elapsed_sec": 16.426
+      },
+      {
+        "seed": 1030,
+        "recovered_coeffs": 512,
+        "total_coeffs": 512,
+        "accuracy": 1.0,
+        "exact_recovery": true,
+        "total_probes": 75922,
+        "mean_consensus": 0.7737,
+        "elapsed_sec": 21.343
+      }
+    ]
+  },
+  "ml_kem_1024_seed101_diagnosis": [
+    {
+      "hints_per_block": 18,
+      "recovered_coeffs": 1024,
+      "total_coeffs": 1024,
+      "accuracy": 1.0,
+      "exact_recovery": true,
+      "total_probes": 202818,
+      "mean_consensus": 0.6175,
+      "elapsed_sec": 188.387
+    },
+    {
+      "hints_per_block": 24,
+      "recovered_coeffs": 1024,
+      "total_coeffs": 1024,
+      "accuracy": 1.0,
+      "exact_recovery": true,
+      "total_probes": 211134,
+      "mean_consensus": 0.6778,
+      "elapsed_sec": 112.712
+    },
+    {
+      "hints_per_block": 28,
+      "recovered_coeffs": 1024,
+      "total_coeffs": 1024,
+      "accuracy": 1.0,
+      "exact_recovery": true,
+      "total_probes": 238238,
+      "mean_consensus": 0.6843,
+      "elapsed_sec": 99.107
+    }
+  ]
+}

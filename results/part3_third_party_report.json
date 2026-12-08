@@ -1,0 +1,47 @@
+{
+  "methodology": "Unmodified vendor C source compiled cleanly without synthetic leaks. Measured with serialized rdtscp fixed-vs-random ciphertext Dudect (N=200k/class) plus Compress_1 blind probe cycle delta and objdump DIV scan.",
+  "targets": [
+    {
+      "name": "PQClean ml-kem-512/clean (unmodified, -O2, commit 0586a824)",
+      "shared_library": "/media/callidus/1400f64a-f3a1-4a0a-9899-485a4408c3f2/pqc-lattice-suite/third_party/build/libpqclean_mlkem512.so",
+      "roundtrip_ok": true,
+      "samples_per_class": 200000,
+      "t_stat_cropped": -0.353,
+      "t_stat_uncropped": -1.222,
+      "mean_cycles_fixed": 148095.09,
+      "mean_cycles_random": 148102.21,
+      "leak_detected_threshold_4_5": false,
+      "blind_v_half_delta_cycles": 26.0,
+      "div_idiv_instructions_in_binary": 0,
+      "status_note": "No leakage detected under tested conditions (welch_t < 4.5; 0% blind key recovery)"
+    },
+    {
+      "name": "pq-crystals/kyber512 ref (unmodified pre-KyberSlash, -O2, commit fb06c68)",
+      "shared_library": "/media/callidus/1400f64a-f3a1-4a0a-9899-485a4408c3f2/pqc-lattice-suite/third_party/build/libkyber512_prepatch.so",
+      "roundtrip_ok": true,
+      "samples_per_class": 200000,
+      "t_stat_cropped": 0.68,
+      "t_stat_uncropped": 0.499,
+      "mean_cycles_fixed": 145957.33,
+      "mean_cycles_random": 145949.41,
+      "leak_detected_threshold_4_5": false,
+      "blind_v_half_delta_cycles": 12.0,
+      "div_idiv_instructions_in_binary": 0,
+      "status_note": "No leakage detected under tested conditions (welch_t < 4.5; 0% blind key recovery)"
+    },
+    {
+      "name": "pq-crystals/kyber512 ref (unmodified pre-KyberSlash, -O0, commit fb06c68)",
+      "shared_library": "/media/callidus/1400f64a-f3a1-4a0a-9899-485a4408c3f2/pqc-lattice-suite/third_party/build/libkyber512_prepatch_O0.so",
+      "roundtrip_ok": true,
+      "samples_per_class": 200000,
+      "t_stat_cropped": -1.465,
+      "t_stat_uncropped": -0.884,
+      "mean_cycles_fixed": 453496.57,
+      "mean_cycles_random": 453590.37,
+      "leak_detected_threshold_4_5": false,
+      "blind_v_half_delta_cycles": 130.0,
+      "div_idiv_instructions_in_binary": 0,
+      "status_note": "No leakage detected under tested conditions (welch_t < 4.5; 0% blind key recovery)"
+    }
+  ]
+}

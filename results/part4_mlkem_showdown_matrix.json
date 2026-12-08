@@ -23,6 +23,46 @@
     "ftqc_by_maxdepth": {
       "2^40": {
         "maxdepth_log2": 40,
+        "derivations": {
+          "log2_M": {
+            "formula": "0.2075 * beta",
+            "equation": "log2(M) = 0.2075 * beta",
+            "description": "Sieve list size M from Becker-Gama-Santos et al.",
+            "source": "Becker, Gama, Joux, Rendell, Schneider (2011)"
+          },
+          "circuit_qrom_per_lookup": {
+            "formula": "16 * M",
+            "equation": "T_per_lookup = 16 * M = 2^(log2_M + 4)",
+            "description": "Circuit-QROM T-gates per query (Jaques & Schanck: ~4M Toffoli * 4 T/Toffoli)",
+            "source": "Jaques & Schanck 2019, arXiv:1910.01781"
+          },
+          "batched_qrom_serial": {
+            "formula": "16 * M^1.5 = 2^(0.31125*beta + 4)",
+            "equation": "log2_T_serial_batched = 1.5 * log2_M + log2(16)",
+            "description": "Batched circuit-QROM: window size B = sqrt(M), serial cost = (M/B) * (M*B) \u2192 M^1.5"
+          },
+          "batched_qrom_depth": {
+            "formula": "2^(0.2575*beta + 4)",
+            "equation": "log2_T_depth_batched = 0.2575*beta + 4.0",
+            "description": "Parallel T-depth for batched QROM under ideal parallel bucket scanning"
+          },
+          "maxdepth_penalty": {
+            "formula": "R = max(1, (D_serial / D_max)^2)",
+            "equation": "log2_T_eff = log2_T_serial + max(0, log2_T_depth - maxdepth_exp)",
+            "description": "MAXDEPTH penalty: Grover parallelization trades depth for additional T-count via sqrt(R) factor",
+            "nist_guidance": "NIST Post-Quantum Cryptography Call for Proposals, Section 4.A.4 (2016)"
+          },
+          "surface_code_distance": {
+            "formula": "d_sc = odd ceil(2 * (log2_T_eff * log10(2) + 2))",
+            "equation": "with p_phys = 1e-3, p_logical_per_T < 10^-2 / T_total",
+            "description": "Surface code distance ensuring logical failure rate < 1% over full computation",
+            "source": "Fowler et al. (2012), Gidney & Eker\u00e5 (2021)"
+          },
+          "physical_qubits_per_logical": {
+            "formula": "2 * d_sc^2",
+            "description": "Physical qubits required per logical qubit in surface code (2:1 overhead for twist defects)"
+          }
+        },
         "circuit_qrom_unbatched": {
           "log2_T_gates": 195.83
         },
@@ -34,7 +74,7 @@
           "surface_code_distance": 125,
           "log2_logical_qubits": 49.94,
           "log2_physical_qubits": 64.87,
-          "effective_security_bits": 198.91
+          "log2_effective_T_count": 198.91
         },
         "tree_qram": {
           "log2_T_count_serial": 115.99,
@@ -44,11 +84,51 @@
           "surface_code_distance": 119,
           "log2_logical_qubits": 91.24,
           "log2_physical_qubits": 106.03,
-          "effective_security_bits": 189.97
+          "log2_effective_T_count": 189.97
         }
       },
       "2^64": {
         "maxdepth_log2": 64,
+        "derivations": {
+          "log2_M": {
+            "formula": "0.2075 * beta",
+            "equation": "log2(M) = 0.2075 * beta",
+            "description": "Sieve list size M from Becker-Gama-Santos et al.",
+            "source": "Becker, Gama, Joux, Rendell, Schneider (2011)"
+          },
+          "circuit_qrom_per_lookup": {
+            "formula": "16 * M",
+            "equation": "T_per_lookup = 16 * M = 2^(log2_M + 4)",
+            "description": "Circuit-QROM T-gates per query (Jaques & Schanck: ~4M Toffoli * 4 T/Toffoli)",
+            "source": "Jaques & Schanck 2019, arXiv:1910.01781"
+          },
+          "batched_qrom_serial": {
+            "formula": "16 * M^1.5 = 2^(0.31125*beta + 4)",
+            "equation": "log2_T_serial_batched = 1.5 * log2_M + log2(16)",
+            "description": "Batched circuit-QROM: window size B = sqrt(M), serial cost = (M/B) * (M*B) \u2192 M^1.5"
+          },
+          "batched_qrom_depth": {
+            "formula": "2^(0.2575*beta + 4)",
+            "equation": "log2_T_depth_batched = 0.2575*beta + 4.0",
+            "description": "Parallel T-depth for batched QROM under ideal parallel bucket scanning"
+          },
+          "maxdepth_penalty": {
+            "formula": "R = max(1, (D_serial / D_max)^2)",
+            "equation": "log2_T_eff = log2_T_serial + max(0, log2_T_depth - maxdepth_exp)",
+            "description": "MAXDEPTH penalty: Grover parallelization trades depth for additional T-count via sqrt(R) factor",
+            "nist_guidance": "NIST Post-Quantum Cryptography Call for Proposals, Section 4.A.4 (2016)"
+          },
+          "surface_code_distance": {
+            "formula": "d_sc = odd ceil(2 * (log2_T_eff * log10(2) + 2))",
+            "equation": "with p_phys = 1e-3, p_logical_per_T < 10^-2 / T_total",
+            "description": "Surface code distance ensuring logical failure rate < 1% over full computation",
+            "source": "Fowler et al. (2012), Gidney & Eker\u00e5 (2021)"
+          },
+          "physical_qubits_per_logical": {
+            "formula": "2 * d_sc^2",
+            "description": "Physical qubits required per logical qubit in surface code (2:1 overhead for twist defects)"
+          }
+        },
         "circuit_qrom_unbatched": {
           "log2_T_gates": 195.83
         },
@@ -60,7 +140,7 @@
           "surface_code_distance": 111,
           "log2_logical_qubits": 37.94,
           "log2_physical_qubits": 52.53,
-          "effective_security_bits": 174.91
+          "log2_effective_T_count": 174.91
         },
         "tree_qram": {
           "log2_T_count_serial": 115.99,
@@ -70,11 +150,51 @@
           "surface_code_distance": 105,
           "log2_logical_qubits": 91.24,
           "log2_physical_qubits": 105.67,
-          "effective_security_bits": 165.97
+          "log2_effective_T_count": 165.97
         }
       },
       "2^96": {
         "maxdepth_log2": 96,
+        "derivations": {
+          "log2_M": {
+            "formula": "0.2075 * beta",
+            "equation": "log2(M) = 0.2075 * beta",
+            "description": "Sieve list size M from Becker-Gama-Santos et al.",
+            "source": "Becker, Gama, Joux, Rendell, Schneider (2011)"
+          },
+          "circuit_qrom_per_lookup": {
+            "formula": "16 * M",
+            "equation": "T_per_lookup = 16 * M = 2^(log2_M + 4)",
+            "description": "Circuit-QROM T-gates per query (Jaques & Schanck: ~4M Toffoli * 4 T/Toffoli)",
+            "source": "Jaques & Schanck 2019, arXiv:1910.01781"
+          },
+          "batched_qrom_serial": {
+            "formula": "16 * M^1.5 = 2^(0.31125*beta + 4)",
+            "equation": "log2_T_serial_batched = 1.5 * log2_M + log2(16)",
+            "description": "Batched circuit-QROM: window size B = sqrt(M), serial cost = (M/B) * (M*B) \u2192 M^1.5"
+          },
+          "batched_qrom_depth": {
+            "formula": "2^(0.2575*beta + 4)",
+            "equation": "log2_T_depth_batched = 0.2575*beta + 4.0",
+            "description": "Parallel T-depth for batched QROM under ideal parallel bucket scanning"
+          },
+          "maxdepth_penalty": {
+            "formula": "R = max(1, (D_serial / D_max)^2)",
+            "equation": "log2_T_eff = log2_T_serial + max(0, log2_T_depth - maxdepth_exp)",
+            "description": "MAXDEPTH penalty: Grover parallelization trades depth for additional T-count via sqrt(R) factor",
+            "nist_guidance": "NIST Post-Quantum Cryptography Call for Proposals, Section 4.A.4 (2016)"
+          },
+          "surface_code_distance": {
+            "formula": "d_sc = odd ceil(2 * (log2_T_eff * log10(2) + 2))",
+            "equation": "with p_phys = 1e-3, p_logical_per_T < 10^-2 / T_total",
+            "description": "Surface code distance ensuring logical failure rate < 1% over full computation",
+            "source": "Fowler et al. (2012), Gidney & Eker\u00e5 (2021)"
+          },
+          "physical_qubits_per_logical": {
+            "formula": "2 * d_sc^2",
+            "description": "Physical qubits required per logical qubit in surface code (2:1 overhead for twist defects)"
+          }
+        },
         "circuit_qrom_unbatched": {
           "log2_T_gates": 195.83
         },
@@ -86,7 +206,7 @@
           "surface_code_distance": 91,
           "log2_logical_qubits": 21.94,
           "log2_physical_qubits": 35.95,
-          "effective_security_bits": 142.91
+          "log2_effective_T_count": 142.91
         },
         "tree_qram": {
           "log2_T_count_serial": 115.99,
@@ -96,7 +216,132 @@
           "surface_code_distance": 85,
           "log2_logical_qubits": 91.24,
           "log2_physical_qubits": 105.06,
-          "effective_security_bits": 133.97
+          "log2_effective_T_count": 133.97
+        }
+      }
+    },
+    "sensitivity_analysis": {
+      "2^40": {
+        "p_phys=1e-3": {
+          "physical_error_rate": 0.001,
+          "surface_code_distance": 125,
+          "log2_physical_qubits": 64.87,
+          "log2_effective_T_count": 198.91
+        },
+        "p_phys=1e-4": {
+          "physical_error_rate": 0.0001,
+          "surface_code_distance": 63,
+          "log2_physical_qubits": 62.89,
+          "log2_effective_T_count": 198.91
+        },
+        "list_exp=0.2075": {
+          "list_scaling_exponent": 0.2075,
+          "log2_M": 84.24,
+          "log2_effective_T_count": 198.91
+        },
+        "list_exp=0.22": {
+          "list_scaling_exponent": 0.22,
+          "log2_M": 89.32,
+          "log2_effective_T_count": 206.53
+        },
+        "list_exp=0.23": {
+          "list_scaling_exponent": 0.23,
+          "log2_M": 93.38,
+          "log2_effective_T_count": 212.62
+        },
+        "qrom_t_mult=16": {
+          "qrom_t_gate_multiplier": 16,
+          "log2_effective_T_count": 198.91
+        },
+        "qrom_t_mult=32": {
+          "qrom_t_gate_multiplier": 32,
+          "log2_effective_T_count": 200.91
+        },
+        "qrom_t_mult=64": {
+          "qrom_t_gate_multiplier": 64,
+          "log2_effective_T_count": 202.91
+        }
+      },
+      "2^64": {
+        "p_phys=1e-3": {
+          "physical_error_rate": 0.001,
+          "surface_code_distance": 111,
+          "log2_physical_qubits": 52.53,
+          "log2_effective_T_count": 174.91
+        },
+        "p_phys=1e-4": {
+          "physical_error_rate": 0.0001,
+          "surface_code_distance": 55,
+          "log2_physical_qubits": 50.5,
+          "log2_effective_T_count": 174.91
+        },
+        "list_exp=0.2075": {
+          "list_scaling_exponent": 0.2075,
+          "log2_M": 84.24,
+          "log2_effective_T_count": 174.91
+        },
+        "list_exp=0.22": {
+          "list_scaling_exponent": 0.22,
+          "log2_M": 89.32,
+          "log2_effective_T_count": 182.53
+        },
+        "list_exp=0.23": {
+          "list_scaling_exponent": 0.23,
+          "log2_M": 93.38,
+          "log2_effective_T_count": 188.62
+        },
+        "qrom_t_mult=16": {
+          "qrom_t_gate_multiplier": 16,
+          "log2_effective_T_count": 174.91
+        },
+        "qrom_t_mult=32": {
+          "qrom_t_gate_multiplier": 32,
+          "log2_effective_T_count": 176.91
+        },
+        "qrom_t_mult=64": {
+          "qrom_t_gate_multiplier": 64,
+          "log2_effective_T_count": 178.91
+        }
+      },
+      "2^96": {
+        "p_phys=1e-3": {
+          "physical_error_rate": 0.001,
+          "surface_code_distance": 91,
+          "log2_physical_qubits": 35.95,
+          "log2_effective_T_count": 142.91
+        },
+        "p_phys=1e-4": {
+          "physical_error_rate": 0.0001,
+          "surface_code_distance": 47,
+          "log2_physical_qubits": 34.05,
+          "log2_effective_T_count": 142.91
+        },
+        "list_exp=0.2075": {
+          "list_scaling_exponent": 0.2075,
+          "log2_M": 84.24,
+          "log2_effective_T_count": 142.91
+        },
+        "list_exp=0.22": {
+          "list_scaling_exponent": 0.22,
+          "log2_M": 89.32,
+          "log2_effective_T_count": 150.53
+        },
+        "list_exp=0.23": {
+          "list_scaling_exponent": 0.23,
+          "log2_M": 93.38,
+          "log2_effective_T_count": 156.62
+        },
+        "qrom_t_mult=16": {
+          "qrom_t_gate_multiplier": 16,
+          "log2_effective_T_count": 142.91
+        },
+        "qrom_t_mult=32": {
+          "qrom_t_gate_multiplier": 32,
+          "log2_effective_T_count": 144.91
+        },
+        "qrom_t_mult=64": {
+          "qrom_t_gate_multiplier": 64,
+          "log2_effective_T_count": 146.91
         }
       }
     }
@@ -125,6 +370,46 @@
     "ftqc_by_maxdepth": {
       "2^40": {
         "maxdepth_log2": 40,
+        "derivations": {
+          "log2_M": {
+            "formula": "0.2075 * beta",
+            "equation": "log2(M) = 0.2075 * beta",
+            "description": "Sieve list size M from Becker-Gama-Santos et al.",
+            "source": "Becker, Gama, Joux, Rendell, Schneider (2011)"
+          },
+          "circuit_qrom_per_lookup": {
+            "formula": "16 * M",
+            "equation": "T_per_lookup = 16 * M = 2^(log2_M + 4)",
+            "description": "Circuit-QROM T-gates per query (Jaques & Schanck: ~4M Toffoli * 4 T/Toffoli)",
+            "source": "Jaques & Schanck 2019, arXiv:1910.01781"
+          },
+          "batched_qrom_serial": {
+            "formula": "16 * M^1.5 = 2^(0.31125*beta + 4)",
+            "equation": "log2_T_serial_batched = 1.5 * log2_M + log2(16)",
+            "description": "Batched circuit-QROM: window size B = sqrt(M), serial cost = (M/B) * (M*B) \u2192 M^1.5"
+          },
+          "batched_qrom_depth": {
+            "formula": "2^(0.2575*beta + 4)",
+            "equation": "log2_T_depth_batched = 0.2575*beta + 4.0",
+            "description": "Parallel T-depth for batched QROM under ideal parallel bucket scanning"
+          },
+          "maxdepth_penalty": {
+            "formula": "R = max(1, (D_serial / D_max)^2)",
+            "equation": "log2_T_eff = log2_T_serial + max(0, log2_T_depth - maxdepth_exp)",
+            "description": "MAXDEPTH penalty: Grover parallelization trades depth for additional T-count via sqrt(R) factor",
+            "nist_guidance": "NIST Post-Quantum Cryptography Call for Proposals, Section 4.A.4 (2016)"
+          },
+          "surface_code_distance": {
+            "formula": "d_sc = odd ceil(2 * (log2_T_eff * log10(2) + 2))",
+            "equation": "with p_phys = 1e-3, p_logical_per_T < 10^-2 / T_total",
+            "description": "Surface code distance ensuring logical failure rate < 1% over full computation",
+            "source": "Fowler et al. (2012), Gidney & Eker\u00e5 (2021)"
+          },
+          "physical_qubits_per_logical": {
+            "formula": "2 * d_sc^2",
+            "description": "Physical qubits required per logical qubit in surface code (2:1 overhead for twist defects)"
+          }
+        },
         "circuit_qrom_unbatched": {
           "log2_T_gates": 299.78
         },
@@ -136,7 +421,7 @@
           "surface_code_distance": 201,
           "log2_logical_qubits": 78.89,
           "log2_physical_qubits": 95.19,
-          "effective_security_bits": 324.04
+          "log2_effective_T_count": 324.04
         },
         "tree_qram": {
           "log2_T_count_serial": 174.91,
@@ -146,11 +431,51 @@
           "surface_code_distance": 191,
           "log2_logical_qubits": 136.89,
           "log2_physical_qubits": 153.05,
-          "effective_security_bits": 307.82
+          "log2_effective_T_count": 307.82
         }
       },
       "2^64": {
         "maxdepth_log2": 64,
+        "derivations": {
+          "log2_M": {
+            "formula": "0.2075 * beta",
+            "equation": "log2(M) = 0.2075 * beta",
+            "description": "Sieve list size M from Becker-Gama-Santos et al.",
+            "source": "Becker, Gama, Joux, Rendell, Schneider (2011)"
+          },
+          "circuit_qrom_per_lookup": {
+            "formula": "16 * M",
+            "equation": "T_per_lookup = 16 * M = 2^(log2_M + 4)",
+            "description": "Circuit-QROM T-gates per query (Jaques & Schanck: ~4M Toffoli * 4 T/Toffoli)",
+            "source": "Jaques & Schanck 2019, arXiv:1910.01781"
+          },
+          "batched_qrom_serial": {
+            "formula": "16 * M^1.5 = 2^(0.31125*beta + 4)",
+            "equation": "log2_T_serial_batched = 1.5 * log2_M + log2(16)",
+            "description": "Batched circuit-QROM: window size B = sqrt(M), serial cost = (M/B) * (M*B) \u2192 M^1.5"
+          },
+          "batched_qrom_depth": {
+            "formula": "2^(0.2575*beta + 4)",
+            "equation": "log2_T_depth_batched = 0.2575*beta + 4.0",
+            "description": "Parallel T-depth for batched QROM under ideal parallel bucket scanning"
+          },
+          "maxdepth_penalty": {
+            "formula": "R = max(1, (D_serial / D_max)^2)",
+            "equation": "log2_T_eff = log2_T_serial + max(0, log2_T_depth - maxdepth_exp)",
+            "description": "MAXDEPTH penalty: Grover parallelization trades depth for additional T-count via sqrt(R) factor",
+            "nist_guidance": "NIST Post-Quantum Cryptography Call for Proposals, Section 4.A.4 (2016)"
+          },
+          "surface_code_distance": {
+            "formula": "d_sc = odd ceil(2 * (log2_T_eff * log10(2) + 2))",
+            "equation": "with p_phys = 1e-3, p_logical_per_T < 10^-2 / T_total",
+            "description": "Surface code distance ensuring logical failure rate < 1% over full computation",
+            "source": "Fowler et al. (2012), Gidney & Eker\u00e5 (2021)"
+          },
+          "physical_qubits_per_logical": {
+            "formula": "2 * d_sc^2",
+            "description": "Physical qubits required per logical qubit in surface code (2:1 overhead for twist defects)"
+          }
+        },
         "circuit_qrom_unbatched": {
           "log2_T_gates": 299.78
         },
@@ -162,7 +487,7 @@
           "surface_code_distance": 185,
           "log2_logical_qubits": 66.89,
           "log2_physical_qubits": 82.95,
-          "effective_security_bits": 300.04
+          "log2_effective_T_count": 300.04
         },
         "tree_qram": {
           "log2_T_count_serial": 174.91,
@@ -172,11 +497,51 @@
           "surface_code_distance": 175,
           "log2_logical_qubits": 136.89,
           "log2_physical_qubits": 152.8,
-          "effective_security_bits": 283.82
+          "log2_effective_T_count": 283.82
         }
       },
       "2^96": {
         "maxdepth_log2": 96,
+        "derivations": {
+          "log2_M": {
+            "formula": "0.2075 * beta",
+            "equation": "log2(M) = 0.2075 * beta",
+            "description": "Sieve list size M from Becker-Gama-Santos et al.",
+            "source": "Becker, Gama, Joux, Rendell, Schneider (2011)"
+          },
+          "circuit_qrom_per_lookup": {
+            "formula": "16 * M",
+            "equation": "T_per_lookup = 16 * M = 2^(log2_M + 4)",
+            "description": "Circuit-QROM T-gates per query (Jaques & Schanck: ~4M Toffoli * 4 T/Toffoli)",
+            "source": "Jaques & Schanck 2019, arXiv:1910.01781"
+          },
+          "batched_qrom_serial": {
+            "formula": "16 * M^1.5 = 2^(0.31125*beta + 4)",
+            "equation": "log2_T_serial_batched = 1.5 * log2_M + log2(16)",
+            "description": "Batched circuit-QROM: window size B = sqrt(M), serial cost = (M/B) * (M*B) \u2192 M^1.5"
+          },
+          "batched_qrom_depth": {
+            "formula": "2^(0.2575*beta + 4)",
+            "equation": "log2_T_depth_batched = 0.2575*beta + 4.0",
+            "description": "Parallel T-depth for batched QROM under ideal parallel bucket scanning"
+          },
+          "maxdepth_penalty": {
+            "formula": "R = max(1, (D_serial / D_max)^2)",
+            "equation": "log2_T_eff = log2_T_serial + max(0, log2_T_depth - maxdepth_exp)",
+            "description": "MAXDEPTH penalty: Grover parallelization trades depth for additional T-count via sqrt(R) factor",
+            "nist_guidance": "NIST Post-Quantum Cryptography Call for Proposals, Section 4.A.4 (2016)"
+          },
+          "surface_code_distance": {
+            "formula": "d_sc = odd ceil(2 * (log2_T_eff * log10(2) + 2))",
+            "equation": "with p_phys = 1e-3, p_logical_per_T < 10^-2 / T_total",
+            "description": "Surface code distance ensuring logical failure rate < 1% over full computation",
+            "source": "Fowler et al. (2012), Gidney & Eker\u00e5 (2021)"
+          },
+          "physical_qubits_per_logical": {
+            "formula": "2 * d_sc^2",
+            "description": "Physical qubits required per logical qubit in surface code (2:1 overhead for twist defects)"
+          }
+        },
         "circuit_qrom_unbatched": {
           "log2_T_gates": 299.78
         },
@@ -188,7 +553,7 @@
           "surface_code_distance": 167,
           "log2_logical_qubits": 50.89,
           "log2_physical_qubits": 66.65,
-          "effective_security_bits": 268.04
+          "log2_effective_T_count": 268.04
         },
         "tree_qram": {
           "log2_T_count_serial": 174.91,
@@ -198,7 +563,132 @@
           "surface_code_distance": 157,
           "log2_logical_qubits": 136.89,
           "log2_physical_qubits": 152.48,
-          "effective_security_bits": 251.82
+          "log2_effective_T_count": 251.82
+        }
+      }
+    },
+    "sensitivity_analysis": {
+      "2^40": {
+        "p_phys=1e-3": {
+          "physical_error_rate": 0.001,
+          "surface_code_distance": 201,
+          "log2_physical_qubits": 95.19,
+          "log2_effective_T_count": 324.04
+        },
+        "p_phys=1e-4": {
+          "physical_error_rate": 0.0001,
+          "surface_code_distance": 101,
+          "log2_physical_qubits": 93.2,
+          "log2_effective_T_count": 324.04
+        },
+        "list_exp=0.2075": {
+          "list_scaling_exponent": 0.2075,
+          "log2_M": 129.89,
+          "log2_effective_T_count": 324.04
+        },
+        "list_exp=0.22": {
+          "list_scaling_exponent": 0.22,
+          "log2_M": 137.72,
+          "log2_effective_T_count": 335.77
+        },
+        "list_exp=0.23": {
+          "list_scaling_exponent": 0.23,
+          "log2_M": 143.98,
+          "log2_effective_T_count": 345.17
+        },
+        "qrom_t_mult=16": {
+          "qrom_t_gate_multiplier": 16,
+          "log2_effective_T_count": 324.04
+        },
+        "qrom_t_mult=32": {
+          "qrom_t_gate_multiplier": 32,
+          "log2_effective_T_count": 326.04
+        },
+        "qrom_t_mult=64": {
+          "qrom_t_gate_multiplier": 64,
+          "log2_effective_T_count": 328.04
+        }
+      },
+      "2^64": {
+        "p_phys=1e-3": {
+          "physical_error_rate": 0.001,
+          "surface_code_distance": 185,
+          "log2_physical_qubits": 82.95,
+          "log2_effective_T_count": 300.04
+        },
+        "p_phys=1e-4": {
+          "physical_error_rate": 0.0001,
+          "surface_code_distance": 93,
+          "log2_physical_qubits": 80.97,
+          "log2_effective_T_count": 300.04
+        },
+        "list_exp=0.2075": {
+          "list_scaling_exponent": 0.2075,
+          "log2_M": 129.89,
+          "log2_effective_T_count": 300.04
+        },
+        "list_exp=0.22": {
+          "list_scaling_exponent": 0.22,
+          "log2_M": 137.72,
+          "log2_effective_T_count": 311.77
+        },
+        "list_exp=0.23": {
+          "list_scaling_exponent": 0.23,
+          "log2_M": 143.98,
+          "log2_effective_T_count": 321.17
+        },
+        "qrom_t_mult=16": {
+          "qrom_t_gate_multiplier": 16,
+          "log2_effective_T_count": 300.04
+        },
+        "qrom_t_mult=32": {
+          "qrom_t_gate_multiplier": 32,
+          "log2_effective_T_count": 302.04
+        },
+        "qrom_t_mult=64": {
+          "qrom_t_gate_multiplier": 64,
+          "log2_effective_T_count": 304.04
+        }
+      },
+      "2^96": {
+        "p_phys=1e-3": {
+          "physical_error_rate": 0.001,
+          "surface_code_distance": 167,
+          "log2_physical_qubits": 66.65,
+          "log2_effective_T_count": 268.04
+        },
+        "p_phys=1e-4": {
+          "physical_error_rate": 0.0001,
+          "surface_code_distance": 83,
+          "log2_physical_qubits": 64.64,
+          "log2_effective_T_count": 268.04
+        },
+        "list_exp=0.2075": {
+          "list_scaling_exponent": 0.2075,
+          "log2_M": 129.89,
+          "log2_effective_T_count": 268.04
+        },
+        "list_exp=0.22": {
+          "list_scaling_exponent": 0.22,
+          "log2_M": 137.72,
+          "log2_effective_T_count": 279.77
+        },
+        "list_exp=0.23": {
+          "list_scaling_exponent": 0.23,
+          "log2_M": 143.98,
+          "log2_effective_T_count": 289.17
+        },
+        "qrom_t_mult=16": {
+          "qrom_t_gate_multiplier": 16,
+          "log2_effective_T_count": 268.04
+        },
+        "qrom_t_mult=32": {
+          "qrom_t_gate_multiplier": 32,
+          "log2_effective_T_count": 270.04
+        },
+        "qrom_t_mult=64": {
+          "qrom_t_gate_multiplier": 64,
+          "log2_effective_T_count": 272.04
         }
       }
     }
@@ -227,6 +717,46 @@
     "ftqc_by_maxdepth": {
       "2^40": {
         "maxdepth_log2": 40,
+        "derivations": {
+          "log2_M": {
+            "formula": "0.2075 * beta",
+            "equation": "log2(M) = 0.2075 * beta",
+            "description": "Sieve list size M from Becker-Gama-Santos et al.",
+            "source": "Becker, Gama, Joux, Rendell, Schneider (2011)"
+          },
+          "circuit_qrom_per_lookup": {
+            "formula": "16 * M",
+            "equation": "T_per_lookup = 16 * M = 2^(log2_M + 4)",
+            "description": "Circuit-QROM T-gates per query (Jaques & Schanck: ~4M Toffoli * 4 T/Toffoli)",
+            "source": "Jaques & Schanck 2019, arXiv:1910.01781"
+          },
+          "batched_qrom_serial": {
+            "formula": "16 * M^1.5 = 2^(0.31125*beta + 4)",
+            "equation": "log2_T_serial_batched = 1.5 * log2_M + log2(16)",
+            "description": "Batched circuit-QROM: window size B = sqrt(M), serial cost = (M/B) * (M*B) \u2192 M^1.5"
+          },
+          "batched_qrom_depth": {
+            "formula": "2^(0.2575*beta + 4)",
+            "equation": "log2_T_depth_batched = 0.2575*beta + 4.0",
+            "description": "Parallel T-depth for batched QROM under ideal parallel bucket scanning"
+          },
+          "maxdepth_penalty": {
+            "formula": "R = max(1, (D_serial / D_max)^2)",
+            "equation": "log2_T_eff = log2_T_serial + max(0, log2_T_depth - maxdepth_exp)",
+            "description": "MAXDEPTH penalty: Grover parallelization trades depth for additional T-count via sqrt(R) factor",
+            "nist_guidance": "NIST Post-Quantum Cryptography Call for Proposals, Section 4.A.4 (2016)"
+          },
+          "surface_code_distance": {
+            "formula": "d_sc = odd ceil(2 * (log2_T_eff * log10(2) + 2))",
+            "equation": "with p_phys = 1e-3, p_logical_per_T < 10^-2 / T_total",
+            "description": "Surface code distance ensuring logical failure rate < 1% over full computation",
+            "source": "Fowler et al. (2012), Gidney & Eker\u00e5 (2021)"
+          },
+          "physical_qubits_per_logical": {
+            "formula": "2 * d_sc^2",
+            "description": "Physical qubits required per logical qubit in surface code (2:1 overhead for twist defects)"
+          }
+        },
         "circuit_qrom_unbatched": {
           "log2_T_gates": 418.38
         },
@@ -238,7 +768,7 @@
           "surface_code_distance": 287,
           "log2_logical_qubits": 111.69,
           "log2_physical_qubits": 129.02,
-          "effective_security_bits": 466.79
+          "log2_effective_T_count": 466.79
         },
         "tree_qram": {
           "log2_T_count_serial": 241.91,
@@ -248,11 +778,51 @@
           "surface_code_distance": 271,
           "log2_logical_qubits": 188.98,
           "log2_physical_qubits": 206.14,
-          "effective_security_bits": 441.83
+          "log2_effective_T_count": 441.83
         }
       },
       "2^64": {
         "maxdepth_log2": 64,
+        "derivations": {
+          "log2_M": {
+            "formula": "0.2075 * beta",
+            "equation": "log2(M) = 0.2075 * beta",
+            "description": "Sieve list size M from Becker-Gama-Santos et al.",
+            "source": "Becker, Gama, Joux, Rendell, Schneider (2011)"
+          },
+          "circuit_qrom_per_lookup": {
+            "formula": "16 * M",
+            "equation": "T_per_lookup = 16 * M = 2^(log2_M + 4)",
+            "description": "Circuit-QROM T-gates per query (Jaques & Schanck: ~4M Toffoli * 4 T/Toffoli)",
+            "source": "Jaques & Schanck 2019, arXiv:1910.01781"
+          },
+          "batched_qrom_serial": {
+            "formula": "16 * M^1.5 = 2^(0.31125*beta + 4)",
+            "equation": "log2_T_serial_batched = 1.5 * log2_M + log2(16)",
+            "description": "Batched circuit-QROM: window size B = sqrt(M), serial cost = (M/B) * (M*B) \u2192 M^1.5"
+          },
+          "batched_qrom_depth": {
+            "formula": "2^(0.2575*beta + 4)",
+            "equation": "log2_T_depth_batched = 0.2575*beta + 4.0",
+            "description": "Parallel T-depth for batched QROM under ideal parallel bucket scanning"
+          },
+          "maxdepth_penalty": {
+            "formula": "R = max(1, (D_serial / D_max)^2)",
+            "equation": "log2_T_eff = log2_T_serial + max(0, log2_T_depth - maxdepth_exp)",
+            "description": "MAXDEPTH penalty: Grover parallelization trades depth for additional T-count via sqrt(R) factor",
+            "nist_guidance": "NIST Post-Quantum Cryptography Call for Proposals, Section 4.A.4 (2016)"
+          },
+          "surface_code_distance": {
+            "formula": "d_sc = odd ceil(2 * (log2_T_eff * log10(2) + 2))",
+            "equation": "with p_phys = 1e-3, p_logical_per_T < 10^-2 / T_total",
+            "description": "Surface code distance ensuring logical failure rate < 1% over full computation",
+            "source": "Fowler et al. (2012), Gidney & Eker\u00e5 (2021)"
+          },
+          "physical_qubits_per_logical": {
+            "formula": "2 * d_sc^2",
+            "description": "Physical qubits required per logical qubit in surface code (2:1 overhead for twist defects)"
+          }
+        },
         "circuit_qrom_unbatched": {
           "log2_T_gates": 418.38
         },
@@ -264,7 +834,7 @@
           "surface_code_distance": 271,
           "log2_logical_qubits": 99.69,
           "log2_physical_qubits": 116.85,
-          "effective_security_bits": 442.79
+          "log2_effective_T_count": 442.79
         },
         "tree_qram": {
           "log2_T_count_serial": 241.91,
@@ -274,11 +844,51 @@
           "surface_code_distance": 257,
           "log2_logical_qubits": 188.98,
           "log2_physical_qubits": 205.99,
-          "effective_security_bits": 417.83
+          "log2_effective_T_count": 417.83
         }
       },
       "2^96": {
         "maxdepth_log2": 96,
+        "derivations": {
+          "log2_M": {
+            "formula": "0.2075 * beta",
+            "equation": "log2(M) = 0.2075 * beta",
+            "description": "Sieve list size M from Becker-Gama-Santos et al.",
+            "source": "Becker, Gama, Joux, Rendell, Schneider (2011)"
+          },
+          "circuit_qrom_per_lookup": {
+            "formula": "16 * M",
+            "equation": "T_per_lookup = 16 * M = 2^(log2_M + 4)",
+            "description": "Circuit-QROM T-gates per query (Jaques & Schanck: ~4M Toffoli * 4 T/Toffoli)",
+            "source": "Jaques & Schanck 2019, arXiv:1910.01781"
+          },
+          "batched_qrom_serial": {
+            "formula": "16 * M^1.5 = 2^(0.31125*beta + 4)",
+            "equation": "log2_T_serial_batched = 1.5 * log2_M + log2(16)",
+            "description": "Batched circuit-QROM: window size B = sqrt(M), serial cost = (M/B) * (M*B) \u2192 M^1.5"
+          },
+          "batched_qrom_depth": {
+            "formula": "2^(0.2575*beta + 4)",
+            "equation": "log2_T_depth_batched = 0.2575*beta + 4.0",
+            "description": "Parallel T-depth for batched QROM under ideal parallel bucket scanning"
+          },
+          "maxdepth_penalty": {
+            "formula": "R = max(1, (D_serial / D_max)^2)",
+            "equation": "log2_T_eff = log2_T_serial + max(0, log2_T_depth - maxdepth_exp)",
+            "description": "MAXDEPTH penalty: Grover parallelization trades depth for additional T-count via sqrt(R) factor",
+            "nist_guidance": "NIST Post-Quantum Cryptography Call for Proposals, Section 4.A.4 (2016)"
+          },
+          "surface_code_distance": {
+            "formula": "d_sc = odd ceil(2 * (log2_T_eff * log10(2) + 2))",
+            "equation": "with p_phys = 1e-3, p_logical_per_T < 10^-2 / T_total",
+            "description": "Surface code distance ensuring logical failure rate < 1% over full computation",
+            "source": "Fowler et al. (2012), Gidney & Eker\u00e5 (2021)"
+          },
+          "physical_qubits_per_logical": {
+            "formula": "2 * d_sc^2",
+            "description": "Physical qubits required per logical qubit in surface code (2:1 overhead for twist defects)"
+          }
+        },
         "circuit_qrom_unbatched": {
           "log2_T_gates": 418.38
         },
@@ -290,7 +900,7 @@
           "surface_code_distance": 253,
           "log2_logical_qubits": 83.69,
           "log2_physical_qubits": 100.66,
-          "effective_security_bits": 410.79
+          "log2_effective_T_count": 410.79
         },
         "tree_qram": {
           "log2_T_count_serial": 241.91,
@@ -300,9 +910,135 @@
           "surface_code_distance": 237,
           "log2_logical_qubits": 188.98,
           "log2_physical_qubits": 205.75,
-          "effective_security_bits": 385.83
+          "log2_effective_T_count": 385.83
+        }
+      }
+    },
+    "sensitivity_analysis": {
+      "2^40": {
+        "p_phys=1e-3": {
+          "physical_error_rate": 0.001,
+          "surface_code_distance": 287,
+          "log2_physical_qubits": 129.02,
+          "log2_effective_T_count": 466.79
+        },
+        "p_phys=1e-4": {
+          "physical_error_rate": 0.0001,
+          "surface_code_distance": 143,
+          "log2_physical_qubits": 127.01,
+          "log2_effective_T_count": 466.79
+        },
+        "list_exp=0.2075": {
+          "list_scaling_exponent": 0.2075,
+          "log2_M": 181.98,
+          "log2_effective_T_count": 466.79
+        },
+        "list_exp=0.22": {
+          "list_scaling_exponent": 0.22,
+          "log2_M": 192.94,
+          "log2_effective_T_count": 483.24
+        },
+        "list_exp=0.23": {
+          "list_scaling_exponent": 0.23,
+          "log2_M": 201.71,
+          "log2_effective_T_count": 496.39
+        },
+        "qrom_t_mult=16": {
+          "qrom_t_gate_multiplier": 16,
+          "log2_effective_T_count": 466.79
+        },
+        "qrom_t_mult=32": {
+          "qrom_t_gate_multiplier": 32,
+          "log2_effective_T_count": 468.79
+        },
+        "qrom_t_mult=64": {
+          "qrom_t_gate_multiplier": 64,
+          "log2_effective_T_count": 470.79
+        }
+      },
+      "2^64": {
+        "p_phys=1e-3": {
+          "physical_error_rate": 0.001,
+          "surface_code_distance": 271,
+          "log2_physical_qubits": 116.85,
+          "log2_effective_T_count": 442.79
+        },
+        "p_phys=1e-4": {
+          "physical_error_rate": 0.0001,
+          "surface_code_distance": 137,
+          "log2_physical_qubits": 114.89,
+          "log2_effective_T_count": 442.79
+        },
+        "list_exp=0.2075": {
+          "list_scaling_exponent": 0.2075,
+          "log2_M": 181.98,
+          "log2_effective_T_count": 442.79
+        },
+        "list_exp=0.22": {
+          "list_scaling_exponent": 0.22,
+          "log2_M": 192.94,
+          "log2_effective_T_count": 459.24
+        },
+        "list_exp=0.23": {
+          "list_scaling_exponent": 0.23,
+          "log2_M": 201.71,
+          "log2_effective_T_count": 472.39
+        },
+        "qrom_t_mult=16": {
+          "qrom_t_gate_multiplier": 16,
+          "log2_effective_T_count": 442.79
+        },
+        "qrom_t_mult=32": {
+          "qrom_t_gate_multiplier": 32,
+          "log2_effective_T_count": 444.79
+        },
+        "qrom_t_mult=64": {
+          "qrom_t_gate_multiplier": 64,
+          "log2_effective_T_count": 446.79
+        }
+      },
+      "2^96": {
+        "p_phys=1e-3": {
+          "physical_error_rate": 0.001,
+          "surface_code_distance": 253,
+          "log2_physical_qubits": 100.66,
+          "log2_effective_T_count": 410.79
+        },
+        "p_phys=1e-4": {
+          "physical_error_rate": 0.0001,
+          "surface_code_distance": 127,
+          "log2_physical_qubits": 98.67,
+          "log2_effective_T_count": 410.79
+        },
+        "list_exp=0.2075": {
+          "list_scaling_exponent": 0.2075,
+          "log2_M": 181.98,
+          "log2_effective_T_count": 410.79
+        },
+        "list_exp=0.22": {
+          "list_scaling_exponent": 0.22,
+          "log2_M": 192.94,
+          "log2_effective_T_count": 427.24
+        },
+        "list_exp=0.23": {
+          "list_scaling_exponent": 0.23,
+          "log2_M": 201.71,
+          "log2_effective_T_count": 440.39
+        },
+        "qrom_t_mult=16": {
+          "qrom_t_gate_multiplier": 16,
+          "log2_effective_T_count": 410.79
+        },
+        "qrom_t_mult=32": {
+          "qrom_t_gate_multiplier": 32,
+          "log2_effective_T_count": 412.79
+        },
+        "qrom_t_mult=64": {
+          "qrom_t_gate_multiplier": 64,
+          "log2_effective_T_count": 414.79
         }
       }
     }
-  }
+  },
+  "nist_maxdepth_framing": "NIST MAXDEPTH bounds (2^40, 2^64, 2^96) represent non-compulsory preliminary cost-model evaluation scenarios, not mandatory deployment thresholds."
 }

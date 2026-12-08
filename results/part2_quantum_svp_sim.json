@@ -2,12 +2,12 @@
   "beta4_sim": {
     "best_x": [
       0,
-      1,
-      1,
+      -1,
+      -1,
       0
     ],
     "best_norm_sq": 21.0,
-    "nonzero_rate": 0.8291,
+    "nonzero_rate": 0.8682,
     "exact_x": [
       0,
       -1,
@@ -26,7 +26,7 @@
       0
     ],
     "best_norm_sq": 31.000000000000007,
-    "nonzero_rate": 0.9199,
+    "nonzero_rate": 0.9219,
     "exact_x": [
       0,
       0,
@@ -87,5 +87,29 @@
     ],
     "top_norm_sq": 22.0,
     "optimal_norm_sq": 21.0
+  },
+  "multi_window_closed_loop_comparison": {
+    "initial_b0_norm": 6.0,
+    "classical_lll_only": 6.0,
+    "random_ternary_sampling": {
+      "final_b0_norm": 6.0,
+      "windows_run": 5,
+      "accepted_updates": 0
+    },
+    "qaoa_statevector_closed_loop": {
+      "final_b0_norm": 5.5677643628300215,
+      "windows_run": 5,
+      "accepted_updates": 1,
+      "oracle_calls": 5120
+    },
+    "classical_exact_enum_beta4": {
+      "final_b0_norm": 5.5677643628300215,
+      "windows_run": 5,
+      "accepted_updates": 1
+    },
+    "norm_drop_ratio_lll": 1.0,
+    "norm_drop_ratio_random": 1.0,
+    "norm_drop_ratio_qaoa": 1.0776,
+    "norm_drop_ratio_exact_enum": 1.0776
   }
 }

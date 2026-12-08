@@ -1,0 +1,54 @@
+{
+  "nist_standard": "NIST FIPS 203 (Final Standard, August 13, 2024)",
+  "acvp_source": "usnistgov/ACVP-Server (master)",
+  "schemes": {
+    "ML-KEM-512": {
+      "keygen_tcId": 1,
+      "keygen_ek_match": true,
+      "keygen_dk_match": true,
+      "encap_tcId": 1,
+      "encap_ct_match": true,
+      "encap_ss_match": true,
+      "decap_tcId": 76,
+      "decap_ct_match": true,
+      "decap_leaky_match": true,
+      "passed": true
+    },
+    "ML-KEM-768": {
+      "keygen_tcId": 26,
+      "keygen_ek_match": true,
+      "keygen_dk_match": true,
+      "encap_tcId": 26,
+      "encap_ct_match": true,
+      "encap_ss_match": true,
+      "decap_tcId": 86,
+      "decap_ct_match": true,
+      "decap_leaky_match": true,
+      "passed": true
+    },
+    "ML-KEM-1024": {
+      "keygen_tcId": 51,
+      "keygen_ek_match": true,
+      "keygen_dk_match": true,
+      "encap_tcId": 51,
+      "encap_ct_match": true,
+      "encap_ss_match": true,
+      "decap_tcId": 96,
+      "decap_ct_match": true,
+      "decap_leaky_match": true,
+      "passed": true
+    }
+  },
+  "all_passed": true,
+  "pqclean_cross_check": {
+    "present": true,
+    "pqclean_commit": "0586a824fc0d49df0b6b6e9179d8d15d06d0974f",
+    "keypair_derand_rc": 0,
+    "pqclean_ek_matches_nist_and_rust": true,
+    "pqclean_dk_matches_nist_and_rust": true,
+    "encap_derand_rc": 0,
+    "pqclean_ct_matches_nist": true,
+    "pqclean_ss_matches_nist": true,
+    "pqclean_decap_rc": 0
+  }
+}
